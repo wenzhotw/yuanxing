@@ -1,0 +1,412 @@
+import React, { useState, useEffect } from 'react';
+import { 
+  MapPin, 
+  MessageSquare, 
+  User, 
+  ShoppingBag, 
+  Navigation, 
+  Star, 
+  Coins, 
+  Info,
+  ChevronRight,
+  Camera,
+  X,
+  Sword,
+  Shield,
+  Scroll,
+  Zap,
+  Gift
+} from 'lucide-react';
+
+// 模擬深坑地圖點位資料 (增加 RPG 副本感)
+const POIS = [
+  { id: 1, name: "【起始之地】大茄冬", type: "Village", description: "傳說中深坑的守護神木，冒險的起點。", tasks: 1, status: "completed", coords: { x: 15, y: 55 } },
+  { id: 2, name: "【聖域】集順廟", type: "Shrine", description: "供奉保儀大夫，散發著神聖的文化氣息。", tasks: 2, status: "active", coords: { x: 45, y: 35 } },
+  { id: 3, name: "【迷宮】德鄰居", type: "Dungeon", description: "隱藏在巷弄深處的百年古厝，機關重重。", tasks: 1, status: "locked", coords: { x: 75, y: 25 } },
+  { id: 4, name: "【遺址】舊講堂", type: "History", description: "日治時期的智慧殿堂，空氣中飄散著書墨味。", tasks: 1, status: "active", coords: { x: 35, y: 75 } },
+  { id: 5, name: "【終界】茶葉古道", type: "Quest", description: "通往茶之傳說的試煉之路。", tasks: 3, status: "locked", coords: { x: 88, y: 65 } }
+];
+
+// 道具屋清單
+const REWARDS = [
+  { id: 1, merchant: "阿珠豆腐店", item: "極品豆腐冰淇淋", cost: 10, icon: "🍦", rarity: "Common" },
+  { id: 2, merchant: "深坑秘境茶行", item: "千年鐵觀音 卷軸", cost: 25, icon: "🍵", rarity: "Rare" },
+  { id: 3, merchant: "串燒工房", item: "火焰串燒豆腐", cost: 50, icon: "🍢", rarity: "Epic" },
+];
+
+const App = () => {
+  const [activeTab, setActiveTab] = useState('map');
+  const [selectedPoi, setSelectedPoi] = useState(null);
+  const [showChat, setShowChat] = useState(false);
+  const [coins, setCoins] = useState(128);
+  const [level, setLevel] = useState(15);
+  const [hp, setHp] = useState(85); // 體力/飽食度
+  const [chatLog, setChatLog] = useState([
+    { role: 'npc', text: '「勇者啊，歡迎來到深坑！我是這間老街的守護者——廳長。你準備好揭開消失的藍染配方之謎了嗎？」' }
+  ]);
+  const [inputValue, setInputValue] = useState('');
+
+  const handleSendMessage = () => {
+    if (!inputValue.trim()) return;
+    const newLog = [...chatLog, { role: 'user', text: inputValue }];
+    setChatLog(newLog);
+    setInputValue('');
+
+    setTimeout(() => {
+      setChatLog(prev => [...prev, { 
+        role: 'npc', 
+        text: `「唔...關於『${inputValue}』，集順廟前的保儀大夫或許能給你啟示。去那裡感受祂的威嚴吧！」` 
+      }]);
+    }, 1000);
+  };
+
+  const renderMap = () => (
+    <div className="relative w-full h-full bg-[#0a0f1a] rounded-[2.5rem] overflow-hidden shadow-inner border-[6px] border-[#1e293b]">
+      {/* 網格雷達地圖 */}
+      <div className="absolute inset-0 opacity-40 pointer-events-none">
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,_#3b82f633_0%,_transparent_70%)]"></div>
+        <div className="w-full h-full grid grid-cols-12 grid-rows-12">
+            {[...Array(144)].map((_, i) => <div key={i} className="border-[0.2px] border-blue-500/20"></div>)}
+        </div>
+      </div>
+
+      {/* 導航線條 */}
+      <svg className="absolute inset-0 w-full h-full pointer-events-none">
+        <path d="M 15 55 L 45 35 L 75 25" fill="none" stroke="rgba(59, 130, 246, 0.4)" strokeWidth="3" strokeDasharray="10 5" />
+        <path d="M 35 75 L 45 35" fill="none" stroke="rgba(59, 130, 246, 0.4)" strokeWidth="2" strokeDasharray="5 5" />
+      </svg>
+
+      {/* 任務點位 */}
+      {POIS.map(poi => (
+        <button
+          key={poi.id}
+          onClick={() => setSelectedPoi(poi)}
+          className={`absolute transform -translate-x-1/2 -translate-y-1/2 transition-all duration-300 ${
+            poi.status === 'locked' ? 'opacity-30' : 'hover:scale-110'
+          }`}
+          style={{ left: `${poi.coords.x}%`, top: `${poi.coords.y}%` }}
+        >
+          <div className="relative group">
+            <div className={`p-1.5 rounded-lg border-2 shadow-[0_0_15px_rgba(59,130,246,0.5)] ${
+              poi.status === 'completed' ? 'bg-emerald-500 border-emerald-300' : 'bg-blue-600 border-blue-300 animate-pulse'
+            }`}>
+               {poi.type === 'Shrine' ? <Shield className="w-6 h-6 text-white" /> : <Sword className="w-6 h-6 text-white" />}
+            </div>
+            <div className="absolute top-10 left-1/2 -translate-x-1/2 whitespace-nowrap">
+               <span className="bg-black/80 border border-white/20 text-white text-[9px] px-2 py-0.5 rounded-md font-mono">
+                  {poi.name}
+               </span>
+            </div>
+          </div>
+        </button>
+      ))}
+
+      {/* 玩家標記 */}
+      <div className="absolute left-[38%] top-[52%] pointer-events-none z-10">
+        <div className="relative">
+          <div className="absolute -inset-4 bg-blue-500/30 rounded-full animate-ping"></div>
+          <div className="relative bg-white p-1 rounded-full shadow-[0_0_10px_white]">
+            <Navigation className="w-5 h-5 text-blue-600 fill-current transform rotate-45" />
+          </div>
+        </div>
+      </div>
+
+      {/* 任務詳細浮窗 (RPG 風格) */}
+      {selectedPoi && (
+        <div className="absolute bottom-6 left-4 right-4 bg-[#1a2235]/95 border-2 border-blue-400/50 rounded-2xl p-4 backdrop-blur-md shadow-2xl animate-in fade-in zoom-in">
+          <div className="flex justify-between items-center mb-1">
+            <span className="text-[10px] font-bold text-blue-400 tracking-tighter uppercase italic">{selectedPoi.type} AREA</span>
+            <button onClick={() => setSelectedPoi(null)} className="text-blue-300 hover:text-white"><X size={20}/></button>
+          </div>
+          <h3 className="text-xl font-black text-white mb-2 tracking-wide">{selectedPoi.name}</h3>
+          <p className="text-xs text-blue-100/70 mb-4 leading-relaxed">{selectedPoi.description}</p>
+          <div className="flex gap-2">
+            <button 
+              onClick={() => { setShowChat(true); setSelectedPoi(null); }}
+              className="flex-1 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white py-3 rounded-xl font-bold flex items-center justify-center gap-2 shadow-lg shadow-blue-900/40 transition-all active:scale-95"
+            >
+              <Scroll size={18} /> 開始對話
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+
+  const renderChat = () => (
+    <div className="flex flex-col h-full bg-[#0a0b14] relative">
+      {/* 背景裝飾 */}
+      <div className="absolute inset-0 opacity-10 pointer-events-none bg-[url('https://www.transparenttextures.com/patterns/dark-matter.png')]"></div>
+      
+      {/* 頂部 NPC 資訊 */}
+      <div className="z-10 p-6 flex flex-col items-center">
+        <div className="w-32 h-32 relative mb-4">
+           <div className="absolute inset-0 bg-blue-500 rounded-full animate-pulse blur-xl opacity-30"></div>
+           <div className="relative w-full h-full bg-gradient-to-b from-blue-400 to-blue-800 rounded-full border-4 border-white shadow-2xl flex items-center justify-center overflow-hidden">
+             <User size={64} className="text-white mt-4" />
+           </div>
+        </div>
+        <div className="bg-white/10 backdrop-blur px-4 py-1 rounded-full border border-white/20">
+          <h2 className="text-white font-black tracking-widest text-lg">深坑廳長</h2>
+        </div>
+      </div>
+
+      {/* 經典 RPG 對話區域 */}
+      <div className="flex-1 overflow-y-auto p-6 space-y-6 z-10">
+        {chatLog.map((msg, i) => (
+          <div key={i} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'} animate-in slide-in-from-bottom-2`}>
+            <div className={`max-w-[85%] p-4 rounded-2xl shadow-lg border-2 ${
+              msg.role === 'user' 
+                ? 'bg-blue-600 border-blue-400 text-white rounded-tr-none' 
+                : 'bg-[#151b2d] border-[#3b82f6]/50 text-blue-50 rounded-tl-none'
+            }`}>
+              <p className="text-sm font-medium leading-relaxed">{msg.text}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* 輸入控制 (固定底部) */}
+      <div className="p-6 bg-white/5 border-t border-white/10 z-10">
+        <div className="flex gap-2">
+          <input 
+            type="text" 
+            value={inputValue}
+            onChange={(e) => setInputValue(e.target.value)}
+            onKeyPress={(e) => e.key === 'Enter' && handleSendMessage()}
+            placeholder="請輸入冒險指令..."
+            className="flex-1 bg-black/40 border-2 border-blue-900/50 rounded-2xl px-5 py-4 text-white placeholder-blue-300/30 focus:outline-none focus:border-blue-500 transition-all font-mono"
+          />
+          <button 
+            onClick={handleSendMessage}
+            className="bg-blue-600 text-white p-4 rounded-2xl hover:bg-blue-500 shadow-lg shadow-blue-900/50 transition-all active:scale-90"
+          >
+            <Zap className="fill-current" size={24} />
+          </button>
+        </div>
+        <button 
+          onClick={() => setShowChat(false)}
+          className="mt-4 w-full text-center text-blue-400 text-xs font-bold tracking-widest uppercase hover:text-white"
+        >
+          [ 關閉對話視窗 ]
+        </button>
+      </div>
+    </div>
+  );
+
+  const renderStore = () => (
+    <div className="p-6 h-full overflow-y-auto bg-[#0a0b14]">
+      {/* 狀態卡片 */}
+      <div className="mb-8 bg-gradient-to-br from-[#1e293b] to-[#0f172a] rounded-[2rem] p-6 border-2 border-blue-500/30 shadow-2xl relative overflow-hidden">
+        <div className="absolute -right-4 -top-4 text-blue-500/10"><Coins size={120}/></div>
+        <div className="relative z-10">
+          <div className="flex justify-between items-start mb-4">
+             <div>
+               <p className="text-[10px] text-blue-400 font-black tracking-widest uppercase mb-1">Adventure Fund</p>
+               <div className="flex items-center gap-2">
+                  <Coins className="text-yellow-400 w-8 h-8 fill-current" />
+                  <span className="text-4xl font-black text-white italic">{coins}</span>
+               </div>
+             </div>
+             <div className="text-right">
+                <p className="text-[10px] text-blue-400 font-black tracking-widest uppercase mb-1">Rank</p>
+                <span className="text-white font-bold bg-blue-600 px-3 py-1 rounded-lg">A級冒險者</span>
+             </div>
+          </div>
+          <div className="space-y-2">
+             <div className="flex justify-between text-[10px] font-bold text-blue-200">
+               <span>體力飽食度</span>
+               <span>{hp}/100</span>
+             </div>
+             <div className="h-2 bg-black rounded-full overflow-hidden border border-blue-900/50">
+                <div className="h-full bg-gradient-to-r from-red-500 to-orange-400 transition-all duration-1000" style={{width: `${hp}%`}}></div>
+             </div>
+          </div>
+        </div>
+      </div>
+
+      <h3 className="font-black text-white mb-4 text-lg tracking-widest flex items-center gap-2 border-l-4 border-blue-500 pl-3">
+        道具屋〈阿珠商會〉
+      </h3>
+      
+      <div className="grid gap-4">
+        {REWARDS.map(reward => (
+          <div key={reward.id} className="bg-[#151b2d] p-5 rounded-3xl border border-white/5 flex items-center justify-between hover:bg-[#1a233b] transition-all group border-b-4 border-b-blue-900/30">
+            <div className="flex items-center gap-4">
+              <div className="relative">
+                <div className="absolute inset-0 bg-blue-500/20 blur-md rounded-full group-hover:bg-blue-400/40 transition-all"></div>
+                <div className="relative text-3xl bg-black/40 w-14 h-14 flex items-center justify-center rounded-2xl group-hover:scale-110 transition-transform border border-white/10">
+                  {reward.icon}
+                </div>
+              </div>
+              <div>
+                <div className="flex items-center gap-2 mb-1">
+                  <h4 className="font-bold text-white text-base">{reward.item}</h4>
+                  <span className={`text-[8px] px-1.5 py-0.5 rounded font-black uppercase tracking-tighter ${
+                    reward.rarity === 'Epic' ? 'bg-purple-600' : reward.rarity === 'Rare' ? 'bg-blue-600' : 'bg-slate-600'
+                  }`}>
+                    {reward.rarity}
+                  </span>
+                </div>
+                <p className="text-[10px] text-blue-300 font-medium tracking-wide">{reward.merchant}</p>
+              </div>
+            </div>
+            <button 
+              disabled={coins < reward.cost}
+              className={`px-5 py-3 rounded-2xl text-xs font-black transition-all shadow-lg ${
+                coins >= reward.cost 
+                  ? 'bg-gradient-to-b from-yellow-300 to-yellow-600 text-yellow-950 active:translate-y-1' 
+                  : 'bg-white/5 text-white/20'
+              }`}
+            >
+              {reward.cost} G
+            </button>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+
+  return (
+    <div className="flex flex-col items-center justify-center min-h-screen bg-[#05070a] font-sans p-4">
+      {/* 模擬手機外框 (更加 Cyber-Fantasy) */}
+      <div className="relative w-full max-w-[400px] h-[820px] bg-[#0a0b14] rounded-[3.5rem] shadow-[0_0_50px_rgba(0,0,0,0.8)] overflow-hidden border-[10px] border-[#1e293b] flex flex-col ring-2 ring-blue-500/20">
+        
+        {/* 手機狀態欄 */}
+        <div className="h-8 w-full flex justify-center items-center relative z-20">
+          <div className="w-28 h-5 bg-[#1e293b] rounded-b-xl absolute top-0"></div>
+          <div className="flex justify-between w-full px-8 text-[9px] font-black text-blue-300/50 mt-1">
+            <span>S-SYSTEM V.2.0</span>
+            <span>BAT 100%</span>
+          </div>
+        </div>
+
+        {/* 頂部玩家資訊 (RPG Status Style) */}
+        <div className="px-6 py-4 flex justify-between items-center bg-[#0a0b14] z-10">
+          <div className="flex items-center gap-3">
+            <div className="relative">
+              <div className="w-12 h-12 rounded-full bg-blue-600 border-2 border-white p-0.5 shadow-[0_0_15px_rgba(59,130,246,0.5)]">
+                <img src="https://api.dicebear.com/7.x/pixel-art/svg?seed=GaiaExplorer" alt="Player" className="w-full h-full rounded-full" />
+              </div>
+            </div>
+            <div>
+                <div className="flex items-center gap-1.5">
+                  <span className="text-[10px] font-black bg-white text-black px-1 rounded">LV.{level}</span>
+                  <h1 className="text-sm font-black text-white tracking-wider uppercase">Adventurer</h1>
+                </div>
+                <div className="w-24 h-1 bg-white/10 rounded-full mt-1.5 overflow-hidden">
+                   <div className="h-full bg-blue-500 w-[65%]"></div>
+                </div>
+            </div>
+          </div>
+          <div className="flex flex-col items-end">
+            <div className="flex items-center gap-1.5">
+               <Coins className="text-yellow-400 w-4 h-4 fill-current" />
+               <span className="text-lg font-black text-white italic">{coins} <span className="text-[10px] not-italic text-blue-400">G</span></span>
+            </div>
+          </div>
+        </div>
+
+        {/* 主內容區塊 */}
+        <div className="flex-1 relative overflow-hidden bg-black">
+          {activeTab === 'map' && renderMap()}
+          {activeTab === 'store' && renderStore()}
+          {activeTab === 'profile' && (
+            <div className="p-8 text-center flex flex-col h-full bg-[#0a0b14]">
+               <div className="mt-10 mb-8">
+                  <div className="w-32 h-32 bg-gradient-to-tr from-blue-600 to-cyan-400 rounded-full mx-auto p-1 shadow-[0_0_30px_rgba(59,130,246,0.3)]">
+                    <div className="w-full h-full bg-[#0a0b14] rounded-full flex items-center justify-center">
+                      <User size={48} className="text-blue-500" />
+                    </div>
+                  </div>
+               </div>
+               <h2 className="text-2xl font-black text-white mb-2 tracking-widest italic">個人傳記</h2>
+               <div className="grid grid-cols-2 gap-4 mt-6">
+                  <div className="bg-[#151b2d] p-4 rounded-3xl border border-white/5">
+                    <p className="text-3xl font-black text-blue-500 mb-1">05</p>
+                    <p className="text-[9px] text-blue-300 font-bold uppercase">解鎖區域</p>
+                  </div>
+                  <div className="bg-[#151b2d] p-4 rounded-3xl border border-white/5">
+                    <p className="text-3xl font-black text-blue-500 mb-1">12</p>
+                    <p className="text-[9px] text-blue-300 font-bold uppercase">文史成就</p>
+                  </div>
+                  <div className="bg-[#151b2d] p-4 rounded-3xl border border-white/5 col-span-2 flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                       <Gift className="text-pink-500" />
+                       <span className="text-xs font-bold text-white uppercase">稀有藏品</span>
+                    </div>
+                    <span className="text-xs text-slate-500">3 / 24</span>
+                  </div>
+               </div>
+               <button className="mt-auto mb-10 w-full py-4 bg-white/5 border border-white/10 rounded-2xl text-xs font-bold tracking-widest text-slate-400 hover:text-white transition-colors">
+                  冒險日誌記錄存檔 (LOGS)
+               </button>
+            </div>
+          )}
+          
+          {/* AI 聊天覆蓋層 */}
+          {showChat && (
+            <div className="absolute inset-0 z-50 animate-in slide-in-from-right duration-500">
+              {renderChat()}
+            </div>
+          )}
+        </div>
+
+        {/* 底部導航欄 (經典手遊底部選單) */}
+        <div className="h-24 bg-[#0f172a] border-t border-white/5 flex justify-around items-center px-4 z-20">
+          <button 
+            onClick={() => setActiveTab('map')}
+            className={`flex flex-col items-center gap-1 transition-all duration-300 ${activeTab === 'map' ? 'text-blue-400 -translate-y-2' : 'text-slate-500'}`}
+          >
+            <div className={`p-3 rounded-2xl transition-all ${activeTab === 'map' ? 'bg-blue-500/10 shadow-lg shadow-blue-500/20' : ''}`}>
+              <Navigation className={`w-6 h-6 ${activeTab === 'map' ? 'fill-current' : ''}`} />
+            </div>
+            <span className="text-[10px] font-black tracking-widest">探險</span>
+          </button>
+          
+          <button 
+            onClick={() => setActiveTab('store')}
+            className={`flex flex-col items-center gap-1 transition-all duration-300 ${activeTab === 'store' ? 'text-blue-400 -translate-y-2' : 'text-slate-500'}`}
+          >
+            <div className={`p-3 rounded-2xl transition-all ${activeTab === 'store' ? 'bg-blue-500/10 shadow-lg shadow-blue-500/20' : ''}`}>
+              <ShoppingBag className={`w-6 h-6 ${activeTab === 'store' ? 'fill-current' : ''}`} />
+            </div>
+            <span className="text-[10px] font-black tracking-widest">道具</span>
+          </button>
+
+          <button 
+            onClick={() => setActiveTab('profile')}
+            className={`flex flex-col items-center gap-1 transition-all duration-300 ${activeTab === 'profile' ? 'text-blue-400 -translate-y-2' : 'text-slate-500'}`}
+          >
+            <div className={`p-3 rounded-2xl transition-all ${activeTab === 'profile' ? 'bg-blue-500/10 shadow-lg shadow-blue-500/20' : ''}`}>
+              <User className={`w-6 h-6 ${activeTab === 'profile' ? 'fill-current' : ''}`} />
+            </div>
+            <span className="text-[10px] font-black tracking-widest">角色</span>
+          </button>
+        </div>
+
+        {/* 虛擬 Home Bar */}
+        <div className="h-2 w-full flex justify-center pb-2 bg-[#0f172a]">
+          <div className="w-32 h-1.5 bg-slate-800 rounded-full"></div>
+        </div>
+
+      </div>
+      
+      {/* 側邊 RPG 指引 (只在桌機顯示) */}
+      <div className="hidden lg:block fixed left-10 top-20 w-72 space-y-6">
+        <div className="bg-[#111827] border-2 border-blue-900/50 p-6 rounded-[2rem] shadow-2xl">
+          <h2 className="text-xl font-black text-blue-400 mb-4 flex items-center gap-2">
+             <Sword className="fill-current" /> 冒險者指南
+          </h2>
+          <div className="space-y-4 text-[13px] text-blue-100/60 leading-relaxed font-medium">
+             <p className="border-b border-white/5 pb-2">1. 點擊地圖上的「任務點」開啟冒險，與 NPC 交流獲取深坑文史知識。</p>
+             <p className="border-b border-white/5 pb-2">2. 消耗體力進行對話與解謎，成功後可獲得經驗值與 <span className="text-yellow-400 font-bold">DeepCoins (G)</span>。</p>
+             <p>3. 收集足夠的金幣後，前往「道具屋」兌換實體店家的消費卷軸。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default App;
