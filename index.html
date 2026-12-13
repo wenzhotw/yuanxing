@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#f5f7fc">
   <meta name="description" content="從小安的留學情境，體驗銀行、保險與證券共同規劃的財力證明時程。所有數字皆為教學模擬。">
-  <title>FinPath｜留學資金規劃</title>
+  <title>FinPath｜留學資金規劃與需求對話</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MCA0MCI+PHBhdGggZD0iTTEgMTMgMzggMiAyMSAxOCA5IDIyWiIgZmlsbD0iIzM0NzVmZiIvPjxwYXRoIGQ9Ik05IDI1IDIxIDIwIDM4IDIgMjQgMzcgMTcgMjdaIiBmaWxsPSIjMTc0OGQ4Ii8+PHBhdGggZD0iTTkgMjUgMTcgMjcgMTAgMzRaIiBmaWxsPSIjODBiOGZmIi8+PC9zdmc+Cg==">
   <style>
 *{box-sizing:border-box}
@@ -426,6 +426,46 @@ body:has(dialog[open]) #toast{display:none}
 }
 
 
+.needCTAs{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.needCTAs .primary{font-size:.93rem;min-height:40px;padding:8px 15px}
+.needsBox.roomy{width:min(715px,95vw)}
+.needsBox .dialog-body{gap:16px;padding:20px 26px}
+.subject,.preferenceRow,.replies{display:flex;gap:8px;flex-wrap:wrap}
+.subject{display:grid;grid-template-columns:repeat(3,1fr);background:#f0f4fb;border-radius:11px;padding:4px}
+.subject button{height:39px;color:#445575;border-radius:8px;font-weight:600;font-size:.94rem}
+.subject button[aria-pressed=true]{background:white;color:#164bdb;box-shadow:0 2px 6px #08256114}
+.guideAsk h3{font-size:1.25rem;margin-bottom:12px}
+.pickNeed,.reply{border:1px solid #c8d8f6;min-height:39px;font-size:.925rem;color:#1842a0;padding:6px 13px;border-radius:9px;background:#fff}
+.pickNeed:hover,.reply:hover{background:#eef5ff}.pickNeed[aria-pressed=true],.reply[aria-pressed=true]{color:white;border-color:#2155e4;background:#2155e4}
+.freeNeed{display:flex;align-items:center;gap:10px;margin-top:10px;padding:0 14px;border:1px solid #cfd9eb;border-radius:10px;color:#58709e}
+.freeNeed:focus-within{border-color:var(--blue);box-shadow:0 0 0 2px #2258d61c}
+#freeNeed{width:100%;padding:9px 0;cursor:text;min-width:0;border:none;outline:none;box-shadow:none;background:white;color:#122b54;font-size:16px}
+#needResponse{overflow-wrap:anywhere;display:grid;gap:13px}#needResponse[hidden]{display:none}
+#needResponse b,.itemHead b{display:flex;align-items:center;gap:7px;font-weight:650}
+#needResponse b{font-size:.96rem;margin-bottom:4px}
+.readback,.followQ{padding:13px 17px;border-radius:12px;font-size:.97rem}
+.readback{background:#edf4ff;color:#14366e}.readback b{color:#164dc7}
+.followQ{background:#eaf7f5;color:#0d4844}.followQ b{color:#056c61}
+.moreQ .replies{margin-top:8px}.moreQ .reply{min-height:35px;font-size:.9rem}
+.guideHelp{font-size:.83rem;line-height:1.56}.needsList{margin-top:var(--space);overflow-wrap:anywhere}
+.needsList article{display:grid;grid-template-columns:150px auto;align-items:start;gap:15px;margin-top:14px;padding-top:16px;border-top:1px solid var(--line)}
+.itemHead{display:flex;flex-direction:column;align-items:flex-start;gap:5px}.itemHead b{color:#194ec9}.itemHead .link{font-size:.85rem}
+.needsList small{display:block;color:#10716a;font-size:.91rem;margin-top:4px}.needsList .guideHelp{margin-top:14px}.doneCheck{display:flex;align-items:center;gap:6px;margin-top:10px;font-size:.94rem}.doneCheck input{accent-color:var(--blue);width:18px;height:18px}
+.donut svg .pathpiece{animation:pathIn 1.06s cubic-bezier(.17,.8,.17,1) both}
+@keyframes pathIn{from{stroke-dasharray:0 100}}
+@media(max-width:800px){.needCTAs .primary,.needCTAs .edit{min-height:38px;font-size:.87rem;padding:7px 11px}.needsList article{grid-template-columns:1fr;gap:7px}.itemHead{flex-direction:row;gap:14px}.needsBox .dialog-body{padding:14px 16px;gap:13px}.subject{gap:3px}.subject button{font-size:.85rem;gap:4px}.pickNeed,.reply,.moreQ .reply{font-size:.86rem;padding:6px 9px}.replies,.preferenceRow{gap:6px}.guideAsk h3{font-size:1.08rem}.readback,.followQ{padding:11px 13px;font-size:.92rem}}
+@media(max-width:615px){.hero .scene{background-size:auto 42%;right:-50px}.needCTAs{align-items:start;flex-direction:column;gap:7px}.needCTAs .edit{background:#ffffffbd}.subject svg{display:none}.needsBox .dialog-title{padding:13px 16px}.needsBox .dialog-actions{padding:10px 14px}.needsBox input{font-size:16px}}
+@media(prefers-reduced-motion:reduce){.donut .pathpiece{animation:none!important}}
+button.donut{isolation:isolate;display:block;flex:none;align-self:center;border-radius:100%;transition:transform .25s ease}
+button.donut:hover{transform:translateY(-2px)}button.donut>span{display:flex;position:absolute;inset:0;flex-direction:column;align-items:center;justify-content:center;margin:0}
+.donut .ringText strong{color:#142342}.donut .ringText i{display:flex;color:#2152bb;font-style:normal;font-weight:600;align-items:center;font-size:clamp(11px,1vw,14px);gap:3px;margin-top:5px}
+.flowMini{border-radius:13px;padding:16px 21px;background:#eaf2ff;color:#183f99}.flowMini strong{display:block;font-size:2.5rem;color:#1650ea;line-height:1.25}.flowMini p{font-size:.95rem}
+#scopeHint{background:#edf5ff;border-radius:10px;color:#174797;line-height:1.52;padding:10px 13px;font-size:.9rem;margin:13px 0 5px}
+@media(max-width:415px){.donut .ringText i{font-size:10px}.donut .ringText i svg{display:none}}
+.donut .ringText i{white-space:nowrap}.donut .ringText i svg{width:13px;height:13px}
+@media(min-width:616px) and (max-height:820px){.needsBox .dialog-body{padding-block:15px;gap:11px}.needsBox .dialog-title{padding-block:15px}.needsBox .dialog-actions{padding-block:12px}.needsBox .readback,.needsBox .followQ{padding:10px 16px}#needResponse{gap:10px}}
+@media(min-width:616px) and (max-width:990px){.donut .ringText i svg{display:none}}
+
 </style>
 </head>
 <body>
@@ -706,7 +746,7 @@ const money=n=>`${units(n)} 萬`;
 const cost=n=>n.toFixed(1);
 let model,toastTimer,editingText;
 function start(){
-  model={view:'home',input:{...E.defaults},story:E.example,consent:{},confirmed:null,choice:null,progress:new Set(),event:null,log:[]};
+  model={requests:{},checkedNeeds:new Set(),view:'home',input:{...E.defaults},story:E.example,consent:{},confirmed:null,choice:null,progress:new Set(),event:null,log:[]};
   record('情境理解','建立留學情境檔，家長資產待本人確認。');
 }
 const m=()=>model.input;
@@ -776,15 +816,15 @@ function hero(){
       <div class="eyebrow">${I('grad',21)} 出國準備期</div>
       <h1>小安的留學計畫</h1>
       <div class="facts"><span>${I('bank',18)}${escapeHTML(m().school)}</span><i></i><span>${I('clock',18)}財力證明倒數 <strong>${m().days} 天</strong></span></div>
-      ${btn('edit','編輯情境','edit','secondary edit')}
+      <div class="needCTAs">${btn('guide','先聊聊需求','spark','primary')}${btn('edit','編輯情境','edit','secondary edit')}</div>
     </div></section>`;
 }
 function ring(a,b,total){
   const pct=Math.min(100,Math.round((a+b)*100/total)), x=Math.min(a,total)/total*100,y=Math.min(b/total*100,100-x);
-  const arc=(part,start,color)=>part>0?`<circle cx="104" cy="104" r="86" pathLength="100" stroke="${color}" stroke-dasharray="${Math.max(part*.9,part-.55)} 100" stroke-dashoffset="${-start}" />`:'';
-  return `<div class="donut"><svg viewBox="0 0 208 208" aria-hidden="true">
+  const arc=(part,start,color)=>part>0?`<circle class="pathpiece" cx="104" cy="104" r="86" pathLength="100" stroke="${color}" stroke-dasharray="${Math.max(part*.9,part-.55)} 100" stroke-dashoffset="${-start}" />`:'';
+  return `<button type="button" class="donut" data-act="balance" aria-label="資金已備妥 ${pct}%，查看計算方式"><svg viewBox="0 0 208 208" aria-hidden="true">
     <g fill="none" stroke-width="28" transform="rotate(-90 104 104)">${arc(x,0,'#3265f4')}${arc(y,x,'#23bca4')}${arc(100-x-y,x+y,'#e6ebf5')}</g></svg>
-    <div><strong>${pct}<small>%</small></strong><span>${approved()?'已確認':'預計備妥'}</span></div></div>`;
+    <span class="ringText"><strong>${pct}<small>%</small></strong><i>${approved()?'已確認':'預計備妥'} ${I('info',13)}</i></span></button>`;
 }
 function overview(){
   const p=m(), on=approved(), deposit=on&&!model.consent.deposit?0:p.deposit;
@@ -825,7 +865,7 @@ function agentCards(){
     }).join('')}</div></section>`;
 }
 function home(){
-  return hero()+`<div class="grid2">${overview()}${steps()}</div>`+agentCards()+
+  return hero()+`<div class="grid2">${overview()}${steps()}</div>`+needsList()+agentCards()+
     `<section class="footline">${btn('story','查看情境檔','doc','link')}${btn(approved()?'consent':'settings',approved()?'管理授權':'調整試算條件',approved()?'policy':'adjust','link')}</section>`;
 }
 
@@ -856,7 +896,7 @@ function edit(){
   editingText=model.story;
   modal('編輯留學情境',`<div class="title-row"><label for="story">用一段話說明需求</label>${btn('sample','載入小安案例','','link')}</div>
     <textarea id="story" rows="5" maxlength="800" placeholder="例如，我錄取了密西根大學 Ross MBA，需要 700 萬⋯⋯">${escapeHTML(model.story)}</textarea>
-    <div class="title-row"><span class="muted meta">使用虛構資料。解析原文會覆蓋下方對應欄位。</span>${btn('parse','重新解析','spark','secondary small')}</div>
+    <div class="title-row"><span class="muted meta">請使用虛構資料。換一段描述時，未辨識的金額與日期會留白，請自行確認。</span>${btn('parse','重新解析','spark','secondary small')}</div>
     <div id="parsed" aria-live="polite"></div>
     <form id="form" class="fields">${['school','target','days','self','deposit','loan','approval'].map(k=>field(k)).join('')}${prefSelect()}
     <label class="span2 inline-check"><input name="accepts" type="checkbox" ${m().accepts?'checked':''}>學校接受核貸證明</label></form>
@@ -867,14 +907,21 @@ function edit(){
 function parse(){
   const text=$('#story').value, f=$('#form'),data=E.understand(text);
   const missing=[];
+  const fresh=text.trim()!==model.story.trim();
   for(const el of f.elements){
     if(!el.name)continue;
     if(el.name==='accepts'){
-      if(data.accepts!==undefined)el.checked=data.accepts;
+      if(data.accepts!==undefined)el.checked=data.accepts;else if(fresh)el.checked=false;
       continue;
     }
     if(data[el.name]!==undefined)el.value=data[el.name];
+    else if(fresh&&['school','target','self','deposit','days','loan','approval'].includes(el.name)){el.value='';missing.push(fields[el.name][0].split('（')[0]);}
     else missing.push(el.name==='preference'?'家長偏好':fields[el.name][0].split('（')[0]);
+  }
+  const blanks=Array.from(f.querySelectorAll('[required]')).filter(x=>!x.value.trim()).map(x=>fields[x.name][0]);
+  if(blanks.length){
+    $('#parsed').innerHTML=note('還缺少'+blanks.join('、')+'。先補齊再估算。確定沒有這筆資金可填 0，各欄位均供教學模擬。',true);
+    editingText=text;return;
   }
   const delta=E.gap(+f.elements.target.value,+f.elements.self.value + +f.elements.deposit.value);
   const diff=data.statedGap!==undefined&&data.statedGap!==delta;
@@ -906,6 +953,8 @@ function consent(){
       ${toggle('deposit','銀行 · 定存','將家長定存計入可用資金。',c.deposit,'bank')}
       ${toggle('policy','保險 · 保單','用保單價值準備金估算借款上限。',c.policy,'policy')}
       ${toggle('stocks','證券 · 持股','用退休持股市值試算變現和質押。',c.stocks,'stock')}
+      <div id="scopeHint" role="status"></div>
+      ${model.requests[1]?'<div class="hint">學生的想法　'+escapeHTML(needsReading(model.requests[1]).meaning)+' 家長可另行選擇。</div>':''}
       <div class="fields" id="preference">${prefSelect()}${field('floor')}</div>
       <details><summary>調整家長的模擬資產</summary><div class="fields">${['deposit','policy','stocks'].map(k=>field(k).replace('name="'+k+'"','name="value-'+k+'"')).join('')}</div>
       <p class="muted meta">只有勾選授權的資產才會派給對應的公司。沒有勾選也可以查看限制。</p></details>
@@ -916,6 +965,7 @@ function consent(){
   updateSelectionLabel();
 }
 function updateSelectionLabel(){
+  scopePreview();
   const all=[...$('#form').querySelectorAll('input[type=checkbox]:not([name=share])')].every(el=>el.checked);
   $('[data-act=selectAll]').textContent=all?'取消全選':'全選家長項目';
 }
@@ -960,6 +1010,7 @@ function saveForm(editing){
     if(editing){
       if(approved())removeAccess();
       model.story=editingText;
+      model.checkedNeeds.clear();
     } else clearDecision();
     model.input={...m(),...updates};record('情境理解',editing?'已更新情境檔，等待授權。':'已更新模擬設定。');
     if(approved())evaluate();
@@ -1106,7 +1157,7 @@ function compare(){
       <div class="title-row confirm-row"><span class="muted meta">${model.confirmed?'已確認方案 '+model.confirmed+'，更換會清除原進度。':'家長確認後，才會產生行動時程。'}</span>
       ${btn('confirm','確認方案並產生時程','calendar','primary',model.choice?'':'disabled')}</div></section>`:
       `<div class="actions retry">${btn('consent','重新調整授權','users','primary')}${btn('edit','編輯情境','edit')}</div>`}
-    ${agentCards()}`;
+    ${needsList()}${agentCards()}`;
 }
 
 
@@ -1155,6 +1206,7 @@ function schedule(){
     ${timeline}
     <p class="muted meta">點選狀態可查看來源。先完成必要的資金項目，再依序核對、開立與提交文件。選做項目不計入進度。</p>
     </section>
+    ${needsList(true)}
     <section class="panel monitor">
     <div class="title-row"><h2>監控與重新規劃</h2>${tag('模擬事件','violet')}</div>
     <div class="actions">
@@ -1230,7 +1282,131 @@ function about(){
 }
 
 
+// Local, deterministic conversation aid. No account access, no external service.
+const needsTopics=[
+ {name:'留學保險',icon:'policy',question:'挑留學保險，你最在意什麼？',
+ options:[['符合校規、保費低','先符合校方規定，再比較保費。','學校接受校外保單嗎？申請抵免的期限是哪一天？'],['保障高一點','優先比較醫療保障，再考慮保費。','要先比較住院、急診額度，還是自付上限？'],['還不確定','先弄清楚入學規定，再選保險。','校方的保險要求、豁免條件和生效日是什麼？']],
+ second:'你目前有可供比對的保單嗎？',answers:[['有，想先核對','帶上保單英文證明，逐項核對保障範圍。'],['目前沒有','查詢校方方案，確認保險生效日。'],['要問家人','向家人確認是否有海外保障。']]},
+ {name:'資金安排',icon:'bank',question:'籌措留學資金時，家裡最在意什麼？',
+ options:[['保留退休持股','希望儘量保留家長的退休資產。','家長希望至少保留多少持股？'],['避免追繳','希望降低股價下跌時臨時補錢的風險。','家長能接受出售部分股票嗎？'],['比較首年成本','想把利息、交易費與機會成本分開比較。','第一年可負擔的利息與費用上限是多少？']],
+ second:'家長已經確認過這個想法了嗎？',answers:[['還沒討論','邀請家長核對預算與偏好。'],['已經討論過','仍須由家長本人確認要納入的資產。'],['先自己評估','沒有家長授權時，先用自己的資料試算。']]},
+ {name:'換匯繳費',icon:'clock',question:'學費付款，你最想先處理什麼？',
+ options:[['準時到帳','優先確認學校實際收到款項的日期。','學校看的是匯出日，還是入帳日？'],['釐清費用','想先看手續費和匯差對總支出的影響。','收款銀行是否另收費？原幣金額是多少？'],['預留匯率波動','希望知道匯率變動後，預算還夠不夠。','能動用的預備金有多少？']],
+ second:'已經收到繳費通知了嗎？',answers:[['已收到','核對通知上的幣別、截止日與收款資訊。'],['還沒收到','向學校確認繳款通知寄發時間。'],['想先試算','在行動時程頁模擬匯率變動。']]}
+];
+let draft=null;
+function needsReading(d){
+ const topic=needsTopics[d.topic],pick=topic.options[d.pick],txt=d.note.trim(),reply=topic.answers[d.reply];
+ if(!pick&&!txt)return null;
+ let meaning=pick?pick[1]:'你希望先釐清「'+txt+'」。';
+ if(pick&&txt)meaning+=' 你也提到「'+txt+'」。';
+ let q=pick?pick[2]:['校方要求的保障期間與額度是多少？','哪一天需要備妥資金？家長可接受的風險有多高？','付款幣別與入帳期限是哪一天？'][d.topic];
+ if(d.topic===0){
+  if(/自付|扣除額/.test(txt))q='每次就醫或每年，你希望自付額最高是多少？';
+  else if(/住院|急診|手術/.test(txt))q='要比較哪些醫療項目的額度、自付額與除外條款？';
+  else if(/保費|便宜|預算|價格/.test(txt))q='符合校規的前提下，保費預算是多少？';
+  else if(/國外|美國|海外|回台|歐洲/.test(txt))q='除了就讀地，還有哪些地區需要保障？';
+ }else if(d.topic===1){
+  if(/持股|股票|退休/.test(txt))q='希望保留多少股票？請家長在授權頁親自確認。';
+  else if(/利息|負擔|成本|費用/.test(txt))q='一年可以負擔多少借款利息與費用？';
+  else if(/學貸|核貸/.test(txt))q='學校接受核准函，還是要求款項已入帳？';
+ }else if(/匯率|漲|跌/.test(txt))q='如果匯率變動 5%，需要補多少錢？';
+ return {meaning,q,follow:reply?reply[1]:topic.second,answer:reply?reply[0]:'',topic};
+}
+function needsSummary(){
+ const data=needsReading(draft),topic=needsTopics[draft.topic];
+ const box=$('#needResponse');if(!box)return;
+ const save=$('[data-act="saveNeeds"]');save.disabled=!data;
+ box.hidden=!data;
+ if(!data){box.textContent='';return}
+ box.innerHTML='<div class="readback"><b>'+I('spark',17)+'我的理解</b><p>'+escapeHTML(data.meaning)+'</p></div>'+
+ '<div class="moreQ"><b>'+topic.second+'</b><div class="replies">'+topic.answers.map((a,k)=>'<button type="button" class="reply" data-reply="'+k+'" aria-pressed="'+(draft.reply===k)+'">'+a[0]+'</button>').join('')+'</div></div>'+
+ '<div class="followQ"><b>'+I('clock',16)+'還要確認</b><p>'+escapeHTML(data.q)+'</p>'+(data.answer?'<p>'+escapeHTML(data.follow)+'</p>':'')+'</div>';
+}
+function chooseTopic(ix){
+ const old=model.requests[ix];
+ draft=old?{...old}:{topic:ix,pick:-1,note:'',reply:-1};
+ const section=needsTopics[ix];
+ modal('先聊聊你的需求',
+ '<div class="subject">'+needsTopics.map((n,i)=>'<button type="button" data-topic="'+i+'" aria-pressed="'+(i===ix)+'">'+I(n.icon,16)+n.name+'</button>').join('')+'</div>'+
+ '<div class="guideAsk"><h3>'+section.question+'</h3><div class="preferenceRow">'+section.options.map((o,i)=>'<button type="button" class="pickNeed" data-opt="'+i+'" aria-pressed="'+(draft.pick===i)+'">'+o[0]+'</button>').join('')+'</div>'+
+ '<label class="freeNeed">'+I('edit',17)+'<input id="freeNeed" autocomplete="off" placeholder="也能自己寫，或補充剛才的選擇" maxlength="90" aria-label="補充你的需求" value="'+escapeHTML(draft.note)+'"></label></div>'+
+ '<div id="needResponse" aria-live="polite"></div><p class="muted guideHelp">以本機規則模擬 AI 對話。只用虛構資料，修改需求不會授權資產或更動金額。每個主題可各存一筆。</p>',
+ (old?btn('eraseNeeds','移除這項','','ghost'):btn('close','稍後再說','','ghost'))+btn('saveNeeds','確認，加入計畫','check','primary'),'roomy needsBox');
+ needsSummary();
+ $('#freeNeed').addEventListener('input',e=>{draft.note=e.target.value;needsSummary()});
+ $('#freeNeed').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();$('#needResponse').scrollIntoView({block:'nearest'});$('[data-act=saveNeeds]').focus({preventScroll:true})}});
+}
+function markNeeds(remove=false){
+ const topic=draft.topic;
+ if(remove){delete model.requests[topic];model.checkedNeeds.delete(topic)}
+ else{
+  if(!needsReading(draft))return;
+  draft.note=draft.note.trim();
+  if(JSON.stringify(draft)!==JSON.stringify(model.requests[topic]))model.checkedNeeds.delete(topic);
+  model.requests[topic]={...draft};
+ }
+ record('情境理解',needsTopics[topic].name+(remove?'需求已移除。':'需求已確認，列入個人提醒。'));
+ dialog.close();render(model.view,false);notify(remove?'已從計畫移除':'已加入計畫，可在行動時程逐項核對。');
+ $('#needsList')?.scrollIntoView({block:'nearest',behavior:'smooth'})
+}
+dialog.addEventListener('click',e=>{
+ const el=e.target.closest('button');if(!el||!dialog.classList.contains('needsBox'))return;
+ if(el.hasAttribute('data-topic'))chooseTopic(+el.dataset.topic);
+ if(el.hasAttribute('data-opt')){
+  const k=+el.dataset.opt;draft.pick=k===draft.pick?-1:k;
+  for(const op of dialog.querySelectorAll('[data-opt]'))op.setAttribute('aria-pressed',String(+op.dataset.opt===draft.pick));
+  needsSummary();
+ }
+ if(el.hasAttribute('data-reply')){
+  const k=+el.dataset.reply;draft.reply=k===draft.reply?-1:k;
+  needsSummary();dialog.querySelector('[data-reply="'+k+'"]').focus({preventScroll:true});
+ }
+});
+function needsList(scheduleView=false){
+ const reqs=Object.values(model.requests);if(!reqs.length)return '';
+ return '<section class="panel needsList" id="needsList"><div class="title-row"><h2>'+ (scheduleView?'個人待確認清單':'我的需求')+'</h2>'+btn('guide','補充需求','spark','link')+'</div>'+
+ reqs.map(r=>{
+  const d=needsReading(r),checked=model.checkedNeeds.has(r.topic);
+  return '<article><div class="itemHead"><b>'+I(d.topic.icon,18)+d.topic.name+'</b>'+btn('guide-'+r.topic,'修改','edit','link')+'</div><div><p>'+escapeHTML(d.meaning)+(d.answer?'　'+escapeHTML(d.answer)+'。':'')+'</p><small>待確認　'+escapeHTML(d.q)+' '+escapeHTML(d.follow)+'</small>'+
+  (scheduleView?'<label class="doneCheck"><input type="checkbox" data-ready="'+r.topic+'" '+(checked?'checked':'')+'>已核對這項需求</label>':'')+'</div></article>'
+ }).join('')+'<p class="muted guideHelp">個人提醒與資金試算分開記錄。請由家長在授權頁確認實際偏好，勾選提醒不會觸發金融交易。</p></section>'
+}
+document.addEventListener('change',e=>{
+ if(e.target.matches('[data-ready]')){
+  const k=+e.target.dataset.ready;
+  if(e.target.checked)model.checkedNeeds.add(k);else model.checkedNeeds.delete(k);
+  notify(e.target.checked?'已完成這一項核對':'已移回待確認清單')
+ }
+});
+function loadDeckPreference(){
+ const code=document.querySelector('meta[name="local-demo"]')?.content;if(!code)return;
+ try{
+  const s=JSON.parse(decodeURIComponent(code));
+  if([-1,0,1,2].includes(s.pick)&&typeof s.note==='string'&&(s.pick>=0||s.note.trim())){
+    const item={topic:0,pick:s.pick,note:s.note.slice(0,90),reply:-1};
+    model.requests[0]=item;record('情境理解','已帶入簡報中的保險偏好，仍待本人核對。')
+  }
+ }catch{}
+}
+function balanceDetail(){
+ const p=m(),on=approved(),dep=on&&!model.consent.deposit?0:p.deposit;
+ const avail=dep+p.self,missing=E.gap(p.target,avail),pct=Math.min(100,Math.round(100*avail/p.target));
+ modal('資金比例怎麼算？','<div class="flowMini"><span>初步估算</span><strong>'+pct+'%</strong><p>計入 '+money(avail)+'　／　目標 '+money(p.target)+'</p></div>'+
+ infoList([['家長定存',on&&!model.consent.deposit?'未授權，排除這一筆':money(dep)+(on?'（已授權）':'（學生自述）')],['個人存款',money(p.self)],['待補金額',money(missing)],['最晚送件','第 '+p.days+' 天']])+
+ note('只計入可用存款，尚未把未核貸的貸款、保單借款或持股當成現金。'+(on?'變更授權後，系統會重新試算。':'家長須親自確認是否納入試算。')),
+ btn('close','返回','','ghost')+btn('consent',on?'調整授權':'模擬家長授權','policy','primary'));
+}
+function scopePreview(){
+ const f=$('#form');if(!f||!$('#scopeHint'))return;
+ const allow=f.elements.share.checked,uses=['deposit','policy','stocks'].filter(k=>f.elements[k].checked);
+ const excluded=['deposit','policy','stocks'].filter(k=>!uses.includes(k)&&model.consent[k]).map(k=>({deposit:'定存',policy:'保單',stocks:'持股'})[k]);
+ const scope=uses.map(k=>({deposit:'定存可用額',policy:'保單借款條件',stocks:'持股變現與質押條件'})[k]);
+ $('#scopeHint').textContent=!allow?'等待小安同意，暫停跨公司分析。':(uses.length?'本次會納入'+scope.join('、')+'。':'本次只使用學生本人的存款與學貸條件。')+(excluded.length?'確認後會撤回'+excluded.join('、')+'授權，清除原方案與時程後重算。':'');
+}
+
 const actions={
+  guide:()=>chooseTopic(0),saveNeeds:()=>markNeeds(),eraseNeeds:()=>markNeeds(true),balance:balanceDetail,
   home:()=>render('home'),compare:()=>render('compare'),schedule:()=>render('schedule'),log:()=>render('log'),
   about,settings,edit,parse,story,consent,assumptions,confirm:confirmPlan,csv:exportCSV,print:()=>window.print(),
   close:()=>dialog.close(),
@@ -1241,7 +1417,7 @@ const actions={
     const inputs=[...$('#form').querySelectorAll('input[type=checkbox]:not([name=share])')];
     const on=!inputs.every(el=>el.checked);
     inputs.forEach(el=>el.checked=on);
-    $('[data-act=selectAll]').textContent=on?'取消全選':'全選家長項目';
+    updateSelectionLabel();
   },
   reset:()=>modal('重設小安案例',`<p>回到提案預設的 700 萬元、21 天情境。這會清除目前的授權、方案和進度。</p>`,
     btn('close','取消','','ghost')+btn('resetNow','確認重設','','danger')),
@@ -1261,6 +1437,7 @@ document.addEventListener('click',e=>{
   const id=button.dataset.act;
   if(actions[id])return actions[id]();
   const [kind,key]=id.split('-');
+  if(kind==='guide'&&['0','1','2'].includes(key))chooseTopic(+key);
   if(kind==='agency')agency(key);
   if(kind==='detail')details(key);
   if(kind==='task')inspectTask(Number(key));
@@ -1299,6 +1476,7 @@ dialog.addEventListener('click',e=>{
   if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();
 });
 start();
+loadDeckPreference();
 render();
 
 
