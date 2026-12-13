@@ -1,412 +1,1307 @@
-import React, { useState, useEffect } from 'react';
-import { 
-  MapPin, 
-  MessageSquare, 
-  User, 
-  ShoppingBag, 
-  Navigation, 
-  Star, 
-  Coins, 
-  Info,
-  ChevronRight,
-  Camera,
-  X,
-  Sword,
-  Shield,
-  Scroll,
-  Zap,
-  Gift
-} from 'lucide-react';
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#f5f7fc">
+  <meta name="description" content="從小安的留學情境，體驗銀行、保險與證券共同規劃的財力證明時程。所有數字皆為教學模擬。">
+  <title>FinPath｜留學資金規劃</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MCA0MCI+PHBhdGggZD0iTTEgMTMgMzggMiAyMSAxOCA5IDIyWiIgZmlsbD0iIzM0NzVmZiIvPjxwYXRoIGQ9Ik05IDI1IDIxIDIwIDM4IDIgMjQgMzcgMTcgMjdaIiBmaWxsPSIjMTc0OGQ4Ii8+PHBhdGggZD0iTTkgMjUgMTcgMjcgMTAgMzRaIiBmaWxsPSIjODBiOGZmIi8+PC9zdmc+Cg==">
+  <style>
+*{box-sizing:border-box}
+:root{--blue:#255be9;--dark:#142342;--muted:#63728c;--line:#e3e9f3;--soft:#f5f8fe;--mint:#06836e;--radius:18px;--space:22px;color:var(--dark);background:#f5f7fc;font:16px/1.58 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,"PingFang TC","Noto Sans TC","Noto Sans CJK TC","Microsoft JhengHei",sans-serif;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+body{margin:0}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;border:none;background:none;padding:0;display:inline-flex;justify-content:center;align-items:center;gap:8px;transition:background .15s,color .15s,box-shadow .15s,border-color .15s}
+button:not(:disabled):active{transform:translateY(1px)}
+button:disabled{cursor:not-allowed;opacity:.5}
+:focus-visible{outline:3px solid #638af6;outline-offset:3px}
+main:focus{outline:none}
+h1,h2,h3,h4,p{margin:0}
+h1{font-size:2rem;line-height:1.32;letter-spacing:-.035em}
+h2{font-size:1.28rem;letter-spacing:-.025em;line-height:1.45}
+h3{font-size:1.08rem}
+strong,b{font-weight:700}
+small,.meta,.tag,.desc,.hint,.complete,.footline,.small,.mutedline{font-size:.875rem}
+.muted,.desc,.mutedline{color:var(--muted)}
+.ico{stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round;fill:none;flex:none}
+.wrap{width:min(1160px,92%);margin:auto}
+.skip{position:fixed;z-index:10;left:16px;top:-80px;background:white;padding:12px}
+.skip:focus{top:5px}
+header{background:#fff;border-bottom:1px solid var(--line)}
+.mast,.tools,.persona,.title-row,.facts,.facts span,.eyebrow,.count,.hint,.footline,.agency-main>span:first-child,footer{display:flex;align-items:center}
+.mast{height:76px;gap:clamp(26px,5.5vw,96px)}
+.brand{font:800 1.62rem/1 Arial,sans-serif;color:#112654;letter-spacing:-1.2px;gap:7px}
+.brand img{width:37px;height:37px}
+nav{display:flex;gap:clamp(14px,2.4vw,36px);align-self:stretch}
+.navlink{position:relative;color:#52617b;font-weight:550;white-space:nowrap;font-size:.975rem}
+.navlink[aria-current],.navlink:hover,.link{color:var(--blue)}
+.navlink[aria-current]{font-weight:700}
+.navlink[aria-current]::after{content:"";position:absolute;bottom:0;left:0;right:0;background:var(--blue);height:3px;border-radius:4px 4px 0 0}
+.tools{margin-left:auto;gap:20px}
+.divider{height:23px;width:1px;background:var(--line)}
+.persona{gap:9px;font-size:.92rem}
+.persona span{display:grid;place-items:center;background:#dce8ff;color:#2453bf;font-weight:700;width:35px;height:35px;border-radius:50%}
+.persona .ico{color:#687991}
+.secondary,.primary,.danger,.ghost{font-weight:600;padding:10px 18px;border-radius:10px;min-height:44px;border:1px solid transparent;line-height:1.45}
+.primary{background:var(--blue);color:#fff;box-shadow:0 2px 4px #194ac121}
+.primary:hover:not(:disabled){background:#1549cf}
+.secondary{background:#fff;border-color:#d9e1ef;color:#324668}
+.secondary.small,.edit{padding:8px 13px;min-height:39px}
+.secondary:hover,.ghost:hover,.icon-btn:hover{background:#f1f6ff;border-color:#c2d5ff;color:var(--blue)}
+.ghost{color:var(--muted)}
+.link{font-size:.91rem;font-weight:600;gap:6px}
+.link:hover{text-decoration:underline;text-underline-offset:4px}
+.icon-btn{width:34px;height:34px;border-radius:50%;color:var(--muted)}
+.danger{color:#bb3535;border-color:#f3c6c6;background:#fff7f7}
+.danger:hover{background:#ffeaea}
+main.wrap{padding:28px 0 26px;min-height:calc(100vh - 180px)}
+.hero{position:relative;isolation:isolate;overflow:hidden;border-radius:20px;background:linear-gradient(102deg,#e8f1ff 5%,#deebff 34%,#bfdcff 65%,#a4ccff);min-height:216px;display:flex;align-items:center;padding:26px 36px}
+.scene{position:absolute;z-index:-1;inset:0 0 0 auto;width:79%;background:url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA4NjAgMjUwIiBmaWxsPSJub25lIj4KPHRpdGxlPumjm+i2iuWkp+WtuOmQmOaok+eahOe0memjm+apnzwvdGl0bGU+CjxkZWZzPgogIDxsaW5lYXJHcmFkaWVudCBpZD0ic3RvbmUiIHgyPSIwLjE1IiB5Mj0iMSI+PHN0b3Agc3RvcC1jb2xvcj0iI2ZmZjZkYSIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2ZmZGViMSIvPjwvbGluZWFyR3JhZGllbnQ+CiAgPGxpbmVhckdyYWRpZW50IGlkPSJncmFzcyIgeDI9IjEiIHkyPSIwIj48c3RvcCBzdG9wLWNvbG9yPSIjODNjNGI3Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMzY2Zjg3Ii8+PC9saW5lYXJHcmFkaWVudD4KICA8bGluZWFyR3JhZGllbnQgaWQ9ImZhY2FkZSIgeDI9IjAiIHkyPSIxIj48c3RvcCBzdG9wLWNvbG9yPSIjZDk4YTcyIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjYjM1ZjYxIi8+PC9saW5lYXJHcmFkaWVudD4KICA8bGluZWFyR3JhZGllbnQgaWQ9InNoYWRvdyIgeDI9Ii4xIiB5Mj0iMSI+PHN0b3Agc3RvcC1jb2xvcj0iIzUyNGU3OCIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzc5OWZjNiIvPjwvbGluZWFyR3JhZGllbnQ+CiAgPGcgaWQ9ImFyY2giPgogICAgPHBhdGggZD0iTTAgMjZWN2E2IDYgMCAwIDEgMTIgMHYxOSIgZmlsbD0iI2ZmZjJkOSIvPjxwYXRoIGQ9Ik0xLjkgMjZWN2E0LjE1IDQuMTUgMCAwIDEgOC4zIDB2MTkiIGZpbGw9IiMzMjU0ODIiLz4KICAgIDxwYXRoIGQ9Ik02IDN2MjNNMiA5aDhNMiAxNmg4IiBzdHJva2U9IiNhNGM3ZTciIHN0cm9rZS13aWR0aD0iMSIvPjxwYXRoIGQ9Ik0tMSAyNmgxNCIgc3Ryb2tlPSIjZmZkM2FjIiBzdHJva2Utd2lkdGg9IjIiLz4KICA8L2c+CiAgPGcgaWQ9IndpbmRvdyI+CiAgICA8cGF0aCBmaWxsPSIjZmZlN2M0IiBkPSJNMCAwaDEydjIwSDB6Ii8+PHBhdGggZmlsbD0iIzM1NTc4MSIgZD0iTTEuNSAyaDl2MThoLTl6Ii8+PHBhdGggZD0iTTYgMnYxOG0tNC0xMmg4bS04IDZoOCIgc3Ryb2tlPSIjYjFjY2RmIi8+PHBhdGggZD0iTS0xIDIwaDE0IiBzdHJva2U9IiNmOWQyYmEiIHN0cm9rZS13aWR0aD0iMiIvPgogIDwvZz4KICA8ZyBpZD0iYmF5Ij4KICAgIDx1c2UgaHJlZj0iI3dpbmRvdyIgeT0iNCIvPjx1c2UgaHJlZj0iI2FyY2giIHk9IjMzIi8+PHVzZSBocmVmPSIjd2luZG93IiB5PSI2OSIvPgogIDwvZz4KICA8ZyBpZD0iY29sdW1uIj4KICAgIDxwYXRoIGQ9Ik0wIDBoMTZ2NEgwem0yIDVoMTJ2M0gyem0xIDRoMTBsMSA1OUgyek0xIDY4aDE0djRIMXoiIGZpbGw9IiNmZmYzZGMiLz4KICAgIDxwYXRoIGQ9Ik0xMCA4aDNsMSA2MGgtNHpNMiA0aDEydjJIMnpNMSA3MGgxNHYySDF6IiBmaWxsPSIjZTNiNTk2Ii8+CiAgICA8cGF0aCBkPSJNNiA5IDUgNjZNOCA5djU3IiBzdHJva2U9IiNmZmRiYjUiIHN0cm9rZS13aWR0aD0iMS4zIi8+CiAgPC9nPgogIDxnIGlkPSJ0cmVlIj4KICAgIDxwYXRoIGQ9Ik0tNCAwaDdMMS01M2gtMyIgZmlsbD0iIzMwNTI3NSIvPgogICAgPHBhdGggZmlsbD0iY3VycmVudENvbG9yIiBkPSJNLTI5LTM2Yy0xMSAwLTE0LTIwLTItMjUtNi0xNyA5LTIxIDExLTIyIDAtMTAgOS0xMiAxNS0xMSA3LTE2IDI3LTggMjYgNSAxNSAxIDE2IDE3IDE0IDIxIDE2IDExIDcgMjktMyAzMC0yIDE2LTIxIDE1LTI3IDEwLTEwIDktMzEgOS0zNC04WiIvPgogICAgPHBhdGggZD0iTS0yOS0zNmM5IDIgMTUtNSAxNy0xMCAxMyA1IDI1IDAgMjQtMTMgMTMgNiAyMi00IDIyLTEyIDIyIDE2IDYgMzItMiAzMy0yIDE2LTIxIDE1LTI3IDEwLTEwIDktMzEgOS0zNC04WiIgZmlsbD0iIzE0M2Y3MyIgZmlsbC1vcGFjaXR5PSIuMTkiLz4KICAgIDxwYXRoIGQ9Ik0tMjgtNjdxMi0xMiAxMS0xMW04LTZxNC02IDktNG01IDIxcTMtNiA5LTYiIHN0cm9rZT0iI2ZmZjhkMyIgc3Ryb2tlLW9wYWNpdHk9Ii4zOCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2Utd2lkdGg9IjMiLz4KICAgIDxwYXRoIGQ9Ik0wLTEydi01OU0wLTM0bC0xNi0xNk0wLTQ2bDE4LTE2TTAtNTRsLTgtOSIgc3Ryb2tlPSIjMjg0NzZhIiBzdHJva2Utb3BhY2l0eT0iLjc2IiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDwvZz4KICA8ZyBpZD0iZmlyIj48cGF0aCBmaWxsPSJjdXJyZW50Q29sb3IiIGQ9Im0wLTk5LTE0IDQxIDYtMy0xMSAyNyA3LTItMTIgMjYgMjEtM3YxM2g2di0xM2wyMSAzLTEyLTI2IDcgMkw4LTYxbDYgM1oiLz48L2c+CiAgPGcgaWQ9ImJ1c2giPjxwYXRoIGQ9Ik0wIDBjLTYtMTAgMy0xNiAxMS0xNiAxLTE0IDE5LTE0IDIzLTkgNi0xNCAyOS0xNCAzMiAzIDExLTUgMjEgNCAyMSAxMSAxMC0zIDE1IDIgMTcgMTEiIGZpbGw9ImN1cnJlbnRDb2xvciIvPjwvZz4KICA8ZyBpZD0iaGFsbCI+CiAgICA8cGF0aCBmaWxsPSIjOTE0YzVjIiBkPSJNMCAwaDI4NXYxMDdIMHoiLz4KICAgIDxwYXRoIGZpbGw9InVybCgjZmFjYWRlKSIgZD0iTTAgMGgyODV2OTFIMHoiLz4KICAgIDxwYXRoIGQ9Ik0wIDMwaDI4NU0wIDY0aDI4NU0wIDkxaDI4NSIgc3Ryb2tlPSIjZmZkY2JhIiBzdHJva2Utd2lkdGg9IjMiLz4KICAgIDxwYXRoIGQ9Ik0wIDJoMjg1TTAgOTRoMjg1IiBzdHJva2U9IiM5MDRkNTgiIHN0cm9rZS13aWR0aD0iNSIvPgogICAgPHVzZSBocmVmPSIjYmF5IiB4PSI5Ii8+PHVzZSBocmVmPSIjYmF5IiB4PSIyOSIvPjx1c2UgaHJlZj0iI2JheSIgeD0iNDkiLz48dXNlIGhyZWY9IiNiYXkiIHg9IjY5Ii8+PHVzZSBocmVmPSIjYmF5IiB4PSI4OSIvPgogICAgPHVzZSBocmVmPSIjYmF5IiB4PSIxODQiLz48dXNlIGhyZWY9IiNiYXkiIHg9IjIwNCIvPjx1c2UgaHJlZj0iI2JheSIgeD0iMjI0Ii8+PHVzZSBocmVmPSIjYmF5IiB4PSIyNDQiLz48dXNlIGhyZWY9IiNiYXkiIHg9IjI2NCIvPgogICAgPHBhdGggZD0iTS02LTQgMTUtMzFoMjUxbDI2IDI3eiIgZmlsbD0iIzM0NTg4NCIvPjxwYXRoIGQ9Ik0tNi00IDE1LTMxaDI1MWwtMTEgNUgyMkw1LTR6IiBmaWxsPSIjNTE3MzlmIi8+CiAgICA8cGF0aCBkPSJNLTUtNGgyOTV2NkgtNXoiIGZpbGw9IiNmZmU1YzgiLz48cGF0aCBkPSJNLTYtNWgyOTciIHN0cm9rZT0iI2Y5ZjllZiIgc3Ryb2tlLXdpZHRoPSIzIi8+CiAgICA8cGF0aCBmaWxsPSIjYzc3MzY1IiBkPSJNMzEtNDRoMTB2MThIMzF6bTIxMiAwaDEwdjE4aC0xMHoiLz48cGF0aCBkPSJNMjktNDRoMTRtMTk4IDBoMTQiIHN0cm9rZT0iI2ZmZDhhZiIgc3Ryb2tlLXdpZHRoPSIzIi8+CiAgPC9nPgogIDxnIGlkPSJzcGlyZSI+PHBhdGggZD0iTTAgMHYtMTJsMi04IDIgOFYwWiIgZmlsbD0iI2VmZDNhZSIvPjxwYXRoIGQ9Ik0yLTEydjEyIiBzdHJva2U9IiNiODkyODUiLz48L2c+CiAgPGcgaWQ9InZlbnQiPjxwYXRoIGQ9Ik0wIDMwVjRMMyAwbDMgNHYyNloiIGZpbGw9IiMzODUwN2IiLz48cGF0aCBkPSJNMyA0djI2IiBzdHJva2U9IiM3Nzg4YTEiLz48L2c+CjwvZGVmcz4KPCEtLSBDbG91ZCBiYW5rcyBhbmQgYSBkaXN0YW50IGNpdHkgZWRnZSAtLT4KPHBhdGggZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjciIGQ9Ik0xOTQgMTE3cTctOSAyMS05IDEtMTQgMjUtMTEgMjItMzUgNDggMCAxMy0zIDIzIDggMjItMiAyOSAxMlptMjAwLTQ1cTctNiAxOC02IDktMTQgMjQtOSAxNy0yOSA0My04IDEwIDkgOSAxNSAyMCAwIDI0IDhabTI4OC00cTctMTEgMjgtMTEgNS0xNiAyOC0xMyAyMy0zOSA1OS0xNCAxMSA1IDE2IDE5IDE1LTQgMjQgMTAgMTYtMyAyNiA5WiIvPgo8cGF0aCBkPSJNMjY5IDEzMGg5Mm0zNS01MGg0OG0yNzcgMGg0NW0tNTA0IDU5aDE3bTUxNS02MGg0OE01MDEgMzJoMzQiIHN0cm9rZT0id2hpdGUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLXdpZHRoPSIyLjUiIG9wYWNpdHk9Ii43MiIvPgo8cGF0aCBkPSJNNzMgMjUwYzg1LTQxIDExNy0xOSAxOTEtNTcgNjctMzIgOTktMiAxNDItMzQgNjYtNTIgODgtMiAxNDctMTkgMTI2LTM2IDEyMy0zNiAxNjMtMzEgNTcgNyA4Ny0yNiAxNDQtMjZ2MTY3IiBmaWxsPSIjOTRiN2U4IiBvcGFjaXR5PSIuNTIiLz4KPHBhdGggZmlsbD0iIzgyYTVkOSIgb3BhY2l0eT0iLjU1IiBkPSJNMjg4IDIyOXYtNDZoMTl2LTE4aDI5di0xN2g5di0xNGg1djE0aDEydjMxaDEwdi0yM2gyMnYtMjZoOXYtMTZoMTR2MzVoOHYtOWgzMnYtMjdoMzZ2NzNsMTk0LTE0di01NWg0M3YtMTloMTZ2LTZoN3Y2aDl2MzZoMTd2LTI1aDI5djYxaDUzdjgwSDI4OFoiLz4KPHVzZSBocmVmPSIjYnVzaCIgeD0iMTk5IiB5PSIyMzkiIGNvbG9yPSIjOTljNmQ0Ii8+PHVzZSBocmVmPSIjYnVzaCIgeD0iMjc3IiB5PSIyMTMiIGNvbG9yPSIjOTFiZmQwIi8+Cjx1c2UgaHJlZj0iI3RyZWUiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDMyMiAyMzgpIHNjYWxlKC42IC43MikiIGNvbG9yPSIjODdiNWQyIi8+PHVzZSBocmVmPSIjdHJlZSIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMzc2IDIzNykgc2NhbGUoLjc4IC45OSkiIGNvbG9yPSIjNmFhM2JkIi8+Cjx1c2UgaHJlZj0iI2ZpciIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNDA5IDIxMikgc2NhbGUoMS4xKSIgY29sb3I9IiM0ZDg0YTUiLz4KPHVzZSBocmVmPSIjZmlyIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSg0MzUgMjI5KSBzY2FsZSguOTEpIiBjb2xvcj0iIzM3NzM5MSIvPgo8dXNlIGhyZWY9IiN0cmVlIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSg3MTEgMjE2KSBzY2FsZSguODIgMS4wOCkiIGNvbG9yPSIjNDg3ZjlhIi8+Cjx1c2UgaHJlZj0iI2hhbGwiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDYzOCAxNDApIHNjYWxlKC44NCkiLz4KPHVzZSBocmVmPSIjaGFsbCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMzg3IDE3OSkgc2NhbGUoLjY1KSIvPgo8IS0tIExpbWVzdG9uZSBiZWxsIHRvd2VyIC0tPgo8ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSg1NTYgMzApIj4KICA8cGF0aCBkPSJNMCAwaDQ1djE3MEgweiIgZmlsbD0idXJsKCNzdG9uZSkiLz48cGF0aCBkPSJNNDUgMCA2MyA4djE2Mkg0NXoiIGZpbGw9IiNjODk3ODUiLz4KICA8cGF0aCBkPSJNMSAwaDQ0bDE4IDhIMTl6IiBmaWxsPSIjZjhlN2M5Ii8+CiAgPHBhdGggZD0iTTQgMWgzN3YxMzRINHoiIGZpbGw9IiNlYWMwOWYiLz48cGF0aCBkPSJNNiAxaDMzdjEzMUg2eiIgZmlsbD0iI2ZmZWFjZCIvPgogIDx1c2UgaHJlZj0iI3NwaXJlIiB4PSItMSIvPjx1c2UgaHJlZj0iI3NwaXJlIiB4PSI0MiIvPjx1c2UgaHJlZj0iI3NwaXJlIiB4PSI2MCIgeT0iOCIvPgogIDxwYXRoIGQ9Ik0xMCAwdi02aDI1djYiIGZpbGw9IiNmZmViY2IiLz48cGF0aCBkPSJNMzUtNiA1MSAxdjZsLTE2LTZ6IiBmaWxsPSIjZDNhYTk3Ii8+CiAgPHVzZSBocmVmPSIjdmVudCIgeD0iOCIgeT0iNiIvPjx1c2UgaHJlZj0iI3ZlbnQiIHg9IjE2IiB5PSI2Ii8+PHVzZSBocmVmPSIjdmVudCIgeD0iMjQiIHk9IjYiLz48dXNlIGhyZWY9IiN2ZW50IiB4PSIzMiIgeT0iNiIvPgogIDxwYXRoIGQ9Ik00OSAxMHYyOG01LTI2djI4bTUtMjZ2MjgiIHN0cm9rZT0iIzY2NTU3MiIgc3Ryb2tlLXdpZHRoPSIyLjciLz4KICA8cGF0aCBkPSJNLTIgMzloNDhsMTggN00tMSA3Nmg0N2wxOCA3TS0yIDJoNDhsMTggNyIgc3Ryb2tlPSIjYmM5NjdmIiBzdHJva2Utd2lkdGg9IjMiLz4KICA8cGF0aCBkPSJNLTIgMzdoNDhsMTggN00tMSA3NGg0N2wxOCA3TS0yIDBoNDhsMTggNyIgc3Ryb2tlPSIjZmZmM2Q2IiBzdHJva2Utd2lkdGg9IjMiLz4KICA8Y2lyY2xlIGN4PSIyMi41IiBjeT0iNTciIHI9IjEzLjEiIGZpbGw9IiNmZmY0ZGIiIHN0cm9rZT0iIzJhNDg3NiIgc3Ryb2tlLXdpZHRoPSIzIi8+CiAgPGNpcmNsZSBjeD0iMjIuNSIgY3k9IjU3IiByPSIxMC4yIiBzdHJva2U9IiM0YTY0ODEiIHN0cm9rZS1kYXNoYXJyYXk9IjEgNC4zNCIgc3Ryb2tlLXdpZHRoPSIyLjUiLz4KICA8cGF0aCBkPSJNMTUgNTIuNSAyMi41IDU3bDQtNyIgc3Ryb2tlPSIjMjk0OTc0IiBzdHJva2Utd2lkdGg9IjIuNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+CiAgPGVsbGlwc2UgY3g9IjU0IiBjeT0iNjIiIHJ4PSI2IiByeT0iMTIiIGZpbGw9IiNhZGFjYjAiIHN0cm9rZT0iIzM4NDk2ZCIgc3Ryb2tlLXdpZHRoPSIyIi8+CiAgPHBhdGggZD0iTTU0IDYydi04bTAgOC00LTQiIHN0cm9rZT0iIzM5NTE3MCIgc3Ryb2tlLXdpZHRoPSIxLjUiLz4KICA8cGF0aCBkPSJNMTEgODJ2NDNtOC00M3Y0M204LTQzdjQzbTgtNDN2NDMiIHN0cm9rZT0iI2IzOTY4YyIgc3Ryb2tlLXdpZHRoPSI0Ii8+CiAgPHBhdGggZD0iTTExIDg0djE3bTgtMTd2MTdtOC0xN3YxN204LTE3djE3IiBzdHJva2U9IiM1MjY2ODciIHN0cm9rZS13aWR0aD0iMi44Ii8+CjwvZz4KPHVzZSBocmVmPSIjaGFsbCIgeD0iNDUzIiB5PSIxNDciLz4KPGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNTIzIDEzNSkiPgogIDxwYXRoIGQ9Ik0wIDBoMTQ1djk1SDB6IiBmaWxsPSJ1cmwoI3NoYWRvdykiLz4KICA8cGF0aCBkPSJNNTkgOTVWNTJhMTMgMTMgMCAxIDEgMjYgMHY0MyIgZmlsbD0iIzI1M2Q2MyIvPgogIDxwYXRoIGQ9Ik0wIDI3aDE0NU0wIDU2aDE0NSIgc3Ryb2tlPSIjZDdiY2FlIiBzdHJva2Utd2lkdGg9IjMiLz4KICA8dXNlIGhyZWY9IiNjb2x1bW4iIHg9IjMiIHk9IjE1Ii8+PHVzZSBocmVmPSIjY29sdW1uIiB4PSIyNiIgeT0iMTUiLz48dXNlIGhyZWY9IiNjb2x1bW4iIHg9IjQ5IiB5PSIxNSIvPjx1c2UgaHJlZj0iI2NvbHVtbiIgeD0iODAiIHk9IjE1Ii8+PHVzZSBocmVmPSIjY29sdW1uIiB4PSIxMDMiIHk9IjE1Ii8+PHVzZSBocmVmPSIjY29sdW1uIiB4PSIxMjYiIHk9IjE1Ii8+CiAgPHBhdGggZmlsbD0idXJsKCNzdG9uZSkiIGQ9Ik0tNCAwaDE1M3YxNEgtNHoiLz48cGF0aCBkPSJNLTQgNGgxNTNNLTQgMTJoMTUzIiBzdHJva2U9IiNjYzk4ODIiIHN0cm9rZS13aWR0aD0iMiIvPgogIDxwYXRoIGQ9Ik0tNyAxIDcyLTM0bDgwIDM1WiIgZmlsbD0iI2ZmZWZkNSIgc3Ryb2tlPSIjZmZmNmU4IiBzdHJva2Utd2lkdGg9IjMiLz4KICA8cGF0aCBkPSJNOC0yIDcyLTI5bDY0IDI3WiIgZmlsbD0iI2Q2YTE4MiIvPjxwYXRoIGQ9Im0yMC01IDUyLTIxIDUyIDIxWiIgZmlsbD0iI2YxYzE5NiIvPgogIDxjaXJjbGUgY3g9IjcyIiBjeT0iLTEzIiByPSI3IiBzdHJva2U9IiNmZmYxY2QiIHN0cm9rZS13aWR0aD0iMiIvPgogIDxwYXRoIGQ9Im0tMTAgMCA4Mi0zNyA4MyAzNyIgc3Ryb2tlPSIjMjQ0Nzc1IiBzdHJva2Utd2lkdGg9IjQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KICA8cGF0aCBkPSJNMCA4N2gxNDV2Nmg1djVoNnY2SC0xMHYtNmg1di01aDVaIiBmaWxsPSIjZmZlN2M5Ii8+CiAgPHBhdGggZD0iTS01IDkyaDE1NU0tMTAgOThoMTY2TTAgODdoMTQ1IiBzdHJva2U9IiNjNWE2OTkiIHN0cm9rZS13aWR0aD0iMiIvPgo8L2c+CjxwYXRoIGQ9Ik05OCAyNTBxMTY3LTI4IDM0OS0xOSAxNTQgMyAyODMtMWwxMzAgOHYxMiIgZmlsbD0idXJsKCNncmFzcykiLz4KPHBhdGggZD0iTTUyMiAyMzdoMTQ1bDMwIDEzSDQ3MloiIGZpbGw9IiNmNWQ4YmQiLz48cGF0aCBkPSJNNDc2IDI0OWgyMTUiIHN0cm9rZT0iI2ZmZWJjYiIgc3Ryb2tlLXdpZHRoPSIyIi8+Cjx1c2UgaHJlZj0iI3RyZWUiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDMwNiAyNDgpIHNjYWxlKC43IC42NSkiIGNvbG9yPSIjNjhhY2FjIi8+Cjx1c2UgaHJlZj0iI3RyZWUiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDM2MiAyNDMpIHNjYWxlKC45IC44NCkiIGNvbG9yPSIjZjJiMDYxIi8+Cjx1c2UgaHJlZj0iI3RyZWUiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDQ0NSAyNDQpIHNjYWxlKC45MyAxLjEpIiBjb2xvcj0iIzQwOGQ5NCIvPgo8dXNlIGhyZWY9IiN0cmVlIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSg0ODUgMjQ1KSBzY2FsZSguNDggLjY0KSIgY29sb3I9IiNmMzliNTgiLz4KPHVzZSBocmVmPSIjZmlyIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSg0MDggMjQ2KSBzY2FsZSguOTQpIiBjb2xvcj0iIzMwNjE4NSIvPgo8dXNlIGhyZWY9IiN0cmVlIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSg3NDIgMjQxKSBzY2FsZSguOTIgMS4xKSIgY29sb3I9IiNlZDk1NTQiLz4KPHVzZSBocmVmPSIjdHJlZSIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoODI3IDIzOSkgc2NhbGUoMS41IDEuNjUpIiBjb2xvcj0iIzMxNzg5MCIvPgo8dXNlIGhyZWY9IiNmaXIiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDc3OSAyNTEpIHNjYWxlKDEuMSkiIGNvbG9yPSIjMjg1MDc5Ii8+Cjx1c2UgaHJlZj0iI3RyZWUiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDg2MyAyNjMpIHNjYWxlKDEuMDUgMS4xOCkiIGNvbG9yPSIjNGU5ZDllIi8+Cjx1c2UgaHJlZj0iI2J1c2giIHg9IjI0OSIgeT0iMjU3IiBjb2xvcj0iIzQ4ODdhMiIvPjx1c2UgaHJlZj0iI2J1c2giIHg9IjMzMiIgeT0iMjU1IiBjb2xvcj0iIzMzNjg4YiIvPgo8dXNlIGhyZWY9IiNidXNoIiB4PSIzOTciIHk9IjI2MiIgY29sb3I9IiMyNDRkNzkiLz48dXNlIGhyZWY9IiNidXNoIiB4PSI2ODYiIHk9IjI1MyIgY29sb3I9IiMzOTdmOGIiLz4KPHVzZSBocmVmPSIjYnVzaCIgeD0iNzYwIiB5PSIyNTYiIGNvbG9yPSIjMjQ0ZDc5Ii8+CjwhLS0gUGFwZXIgYWlyY3JhZnQgYW5kIGl0cyB3YWtlIC0tPgo8cGF0aCBkPSJNOTUgMTc5YzQ2IDAgMTIyLTEyIDE1NC00OSA0Ni01My00MS02Mi0xNi0xMyAyNyA1MyAxMTgtOCAxNDQtNTMiIHN0cm9rZT0iIzQ3N2FkNyIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtZGFzaGFycmF5PSI1IDciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgo8ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgzNDggNDIpIHJvdGF0ZSgtMTIpIj4KICA8cGF0aCBkPSJNMCA1IDc1IDAgMjEgMjRaIiBmaWxsPSIjNDI3ZGZmIi8+PHBhdGggZD0iTTIxIDI0IDc1IDAgMjQgNDNaIiBmaWxsPSIjMTIzYjllIi8+CiAgPHBhdGggZD0iTTI0IDQzIDc1IDAgMjkgMjNaIiBmaWxsPSIjOGRiYmZmIi8+PHBhdGggZD0iTTI5IDIzIDc1IDAgNTEgNDRaIiBmaWxsPSIjMjY1YmU4Ii8+CjwvZz4KPHBhdGggZD0iTTUwMSA4NXE3LTMgMTMgMyAxLTcgOS04bS01NCAxNHE1LTIgOCAyIDEtNSA2LTZNNjU4IDQzcTctMyAxMSAzIDItNiA4LTciIHN0cm9rZT0iIzRhNzdhZSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2Utd2lkdGg9IjEuOCIvPgo8L3N2Zz4K) right bottom / auto 100% no-repeat;pointer-events:none}
+.hero-text{max-width:63%}
+.eyebrow{color:#2358d2;font-size:.91rem;gap:8px;font-weight:650;margin-bottom:7px}
+.hero h1{font-size:clamp(1.85rem,2.4vw,2.18rem);letter-spacing:-.025em;color:#112950}
+.facts{gap:15px;color:#354e71;margin:10px 0 20px;flex-wrap:wrap;row-gap:4px}
+.facts span{gap:7px;overflow-wrap:anywhere}
+.facts strong{color:#194fc7}
+.facts i,footer i{height:15px;width:1px;background:#aebfd8}
+.edit{font-size:.9rem;color:#224472;border-color:#c7d9f4;background:#ffffffdd;box-shadow:0 2px 5px #3660a008}
+.grid2,.grid3,.pair{display:grid;gap:var(--space)}
+.grid2{grid-template-columns:minmax(0,1.5fr) minmax(325px,1fr);margin-top:var(--space)}
+.grid3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.pair{grid-template-columns:repeat(2,minmax(0,1fr))}
+.panel{background:#fff;border:1px solid #e3e9f2;border-radius:var(--radius);box-shadow:0 3px 8px #223e7105,0 1px 2px #28437c04;padding:24px 28px;min-width:0}
+.title-row{justify-content:space-between;gap:12px;flex-wrap:wrap}
+.overview,.progress{display:flex;flex-direction:column}
+.balance{display:flex;align-items:center;gap:clamp(26px,3vw,50px);flex:1;padding:15px 2px 17px}
+.donut{position:relative;width:36%;max-width:202px;flex:none}
+.donut svg{width:100%;display:block}
+.donut>div{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column}
+.donut strong{font-size:clamp(1.55rem,2.6vw,2.3rem);letter-spacing:-.04em;line-height:1.25}
+.donut small{font-size:.64em;margin-left:2px}
+.donut span{font-size:.89rem;color:var(--muted);margin-top:2px}
+.figures{flex:1;min-width:0}
+.figures>div{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:7px 0}
+.figures .goal{border-bottom:1px solid var(--line);padding:0 0 12px;margin-bottom:6px}
+.goal span,.gap span{font-weight:600}
+.figures strong{font-size:1.55rem;letter-spacing:-.035em;line-height:1.24;white-space:nowrap}
+.figures strong small{font-size:1rem}
+.figures b{font-weight:600}
+.figures div>span{display:flex;align-items:center;gap:10px}
+.figures .gap{border-top:1px solid var(--line);padding:13px 0 0;margin-top:6px}
+.figures .gap strong{color:var(--blue);font-size:1.81rem}
+.dot{width:11px;height:11px;background:#e2e8f4;border-radius:3px;display:inline-block;flex:none}
+.dot.blue{background:#3265f4}
+.dot.green{background:#23bca4}
+.hint{padding-top:13px;gap:8px;color:var(--muted);border-top:1px solid var(--line)}
+.count{gap:4px;font-weight:700;color:var(--blue);font-size:1.02rem}
+.count span{color:#7a89a1;font-weight:500;font-size:.93rem}
+.progress ol{flex:1;list-style:none;padding:0;margin:15px 0 21px;display:flex;flex-direction:column;justify-content:space-between;gap:13px}
+.progress li{display:flex;align-items:center;position:relative;gap:13px;color:#728099;font-weight:500;flex:1}
+.stepno{position:relative;z-index:1;width:27px;height:27px;border-radius:100%;display:grid;place-items:center;font:600 .88rem/1 Arial,sans-serif;background:#f0f3f9;color:#697892;border:1px solid #e2e8f2}
+.stepno .ico{stroke-width:2.8}
+li:not(:last-child):has(.stepno)::after{content:"";width:1.5px;background:#dce3f1;height:calc(100% + 14px);position:absolute;top:50%;left:13px}
+li.past:has(.stepno)::after{background:#95b7fa}
+.progress .past{color:var(--dark)}
+.past .stepno{background:#e1f6f1;color:#03866f;border:none}
+.progress .now{color:var(--blue);font-weight:700}
+.now .stepno{color:white;background:var(--blue);border:none;box-shadow:0 0 0 4px #ebf2ff}
+.progress .tag,.complete{margin-left:auto}
+.complete{color:var(--mint);font-weight:500}
+.wide{width:100%;min-height:48px}
+.tag{display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:3px 10px;border-radius:7px;color:#596a84;background:#f1f4f9;white-space:nowrap;font-weight:500;line-height:1.5}
+.tag.blue,.tile{background:#ebf2ff;color:var(--blue)}
+.tag.success,.stocks .tile{background:#e2f8f2;color:#068871}
+.tag.amber{color:#98531e;background:#fff1df}
+.tag.bad{color:#ad3939;background:#ffeded}
+.tag.violet,.policy .tile{color:#7752d7;background:#f2ecff}
+.agents{margin:25px 0 18px}
+.agents>.title-row{margin:0 2px 15px}
+.agency{display:flex;text-align:left;align-items:center;justify-content:start;gap:15px;padding:21px 22px;border-radius:16px}
+.agency:hover{border-color:#a7c3ff;box-shadow:0 4px 14px #3458880a}
+.tile{display:grid;place-items:center;width:50px;height:50px;border-radius:15px;flex:none}
+.agency-main{flex:1;min-width:0}
+.agency-main>span:first-child{justify-content:space-between;gap:5px}
+.agency-main b{font-size:1.065rem}
+.desc{display:block;margin-top:5px}
+.footline{justify-content:center;gap:25px;margin-top:23px}
+.footline .link{color:var(--muted);font-weight:500}
+footer.wrap{border-top:1px solid var(--line);justify-content:space-between;gap:10px;color:#687893;font-size:.81rem;padding:18px 0 24px}
+footer i{display:inline-block;height:11px;margin:0 7px;vertical-align:middle}
 
-// 模擬深坑地圖點位資料 (增加 RPG 副本感)
-const POIS = [
-  { id: 1, name: "【起始之地】大茄冬", type: "Village", description: "傳說中深坑的守護神木，冒險的起點。", tasks: 1, status: "completed", coords: { x: 15, y: 55 } },
-  { id: 2, name: "【聖域】集順廟", type: "Shrine", description: "供奉保儀大夫，散發著神聖的文化氣息。", tasks: 2, status: "active", coords: { x: 45, y: 35 } },
-  { id: 3, name: "【迷宮】德鄰居", type: "Dungeon", description: "隱藏在巷弄深處的百年古厝，機關重重。", tasks: 1, status: "locked", coords: { x: 75, y: 25 } },
-  { id: 4, name: "【遺址】舊講堂", type: "History", description: "日治時期的智慧殿堂，空氣中飄散著書墨味。", tasks: 1, status: "active", coords: { x: 35, y: 75 } },
-  { id: 5, name: "【終界】茶葉古道", type: "Quest", description: "通往茶之傳說的試煉之路。", tasks: 3, status: "locked", coords: { x: 88, y: 65 } }
-];
+/* Workflows */
+[hidden],.print-only{display:none!important}
+.page-title{margin:8px 0 25px}
+.page-title p,.mutedline{margin-top:7px}
+.actions,.presets,.legend{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.waiting{display:flex;align-items:center;flex-direction:column;text-align:center;gap:18px;padding:72px 28px}
+.waiting .tile{width:70px;height:70px;background:#f0f4ff}
+.waiting p{max-width:445px}
+body:has(dialog[open]){overflow:hidden}
+dialog{outline:none;padding:0;width:min(550px,94vw);max-width:94vw;max-height:min(90dvh,950px);border-radius:20px;border:0;box-shadow:0 30px 100px #0a224433;color:var(--dark);margin:auto}
+dialog[open]{display:flex;flex-direction:column}
+dialog.roomy{width:min(655px,94vw)}
+dialog::backdrop{background:#0c1e4161;backdrop-filter:blur(3px)}
+.dialog-title,.dialog-actions{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:19px 26px;flex:none;border-bottom:1px solid var(--line)}
+.dialog-actions{border-top:1px solid var(--line);border-bottom:0;justify-content:flex-end;padding-block:16px}
+.dialog-actions>button:first-child:not(:only-child){margin-right:auto}
+.dialog-body{padding:22px 26px;display:flex;flex-direction:column;gap:16px;overscroll-behavior:contain;overflow:auto}
+.dialog-body>*{flex-shrink:0}
+.dialog-body .tile{width:42px;height:42px;border-radius:12px}
+#parsed:empty,#consentHint:empty{display:none}
+.dialog-body input[type=checkbox], input[type=radio],.task input{accent-color:var(--blue);width:19px;height:19px;flex:none;cursor:pointer;margin:0}
+.task input:disabled{cursor:default}
+input:not([type=checkbox],[type=radio]),select,textarea{outline:none;background:white;padding:10px 12px;border:1px solid #ccd6e6;border-radius:9px;font-weight:400;font-size:1rem;width:100%;min-width:0;color:var(--dark)}
+select{appearance:none;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='%23526681' stroke-width='1.8' d='m3 6 5 5 5-5'/%3E%3C/svg%3E") right 12px center / 15px no-repeat;padding-right:35px}
+textarea{resize:vertical;min-height:120px;line-height:1.7}
+input:not([type=checkbox],[type=radio]):focus,textarea:focus,select:focus{border-color:var(--blue);box-shadow:0 0 0 3px #edf3ff}
+.fields{display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr));margin-block:12px}
+.field{display:flex;flex-direction:column;gap:6px;font-size:.91rem;color:#364969;font-weight:600}
+.span2{grid-column:1/-1}
+.section-label{font-weight:600;margin:15px 0 5px;color:var(--blue)}
+.section-label:first-child{margin-top:0}
+.permission{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:13px 0;cursor:pointer;border-bottom:1px solid var(--line)}
+.permission span:nth-last-child(2){flex:1}
+.permission small,.plan-name small,.data-cell small,.task small,.audit-row small{display:block;color:var(--muted);margin-top:3px}
+.permission:hover{color:var(--blue)}
+details{padding:12px 0 0}
+summary{cursor:pointer;font-size:.94rem;color:#305386;font-weight:550}
+.presets{gap:8px}
+.note{display:flex;gap:10px;padding:14px 16px;background:#edf4ff;border-radius:12px;color:#264e92;font-size:.94rem;line-height:1.65}
+.note .ico{margin-top:3px}
+.warning{background:#fff4e6;color:#87501f}
+dl{margin:0}
+dl>div{display:grid;grid-template-columns:minmax(92px,25%) 1fr;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);font-size:.96rem}
+dl>div:last-child{border:none}
+dt{color:var(--muted)}
+dd{margin:0;overflow-wrap:anywhere}
+.card-detail + .card-detail{border-top:1px solid #d0daeb;padding-top:20px}
+.card-detail .title-row{margin-bottom:7px}
+#toast{position:fixed;z-index:40;bottom:28px;left:50%;transform:translateX(-50%);border-radius:12px;background:#122543;color:white;padding:12px 20px;max-width:92vw;width:max-content;box-shadow:0 4px 24px #19345920;pointer-events:none}
+#toast:empty{display:none}
+body:has(dialog[open]) #toast{display:none}
+#main>.note{margin:0 0 18px}
+.compare-row,.task{display:grid;gap:18px;align-items:center;padding:17px 4px;border-bottom:1px solid var(--line)}
+.compare-row{grid-template-columns:2fr .77fr 1.05fr 1.9fr 3rem}
+.compare-head,.taskhead{font-weight:550;color:var(--muted);font-size:.875rem;padding-block:11px;border-top:1px solid var(--line);margin-top:18px}
+.compare-head span:last-child{text-align:center}
+.plan-name{display:flex;align-items:center;gap:14px}
+.letter{font-size:1.12rem;color:#1e52d4;font-weight:700;background:#eaf1ff;border-radius:10px;display:grid;place-items:center;width:37px;height:37px;flex:none}
+.blocked .letter,.blocked .tag{background:#f0f3f8;color:#586983}
+.blocked .plan-name small{color:#ad3939}
+.blocked b{color:#637089}
+.bar{display:flex;background:#f0f4fb;max-width:120px;border-radius:4px;overflow:hidden;height:9px;margin-top:7px}
+.bar div{background:var(--blue)}
+.bar span,.purple{background:#966bec}
+.legend{font-size:.86rem;color:var(--muted);margin:14px 0 16px;gap:8px 20px}
+.legend span{display:flex;align-items:center;gap:7px}
+.legend span:last-child{margin-left:auto}
+.decide,.monitor,.audit .panel+.panel{margin-top:var(--space)}
+.decisions{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(258px,100%),1fr));gap:16px;margin-top:18px}
+.decision{padding:18px 20px;border-radius:13px;border:1.5px solid #d6e0ee;cursor:pointer;transition:background .15s}
+.decision:hover{border-color:#a9c2ff}
+.decision.checked{border-color:var(--blue);background:#f3f7ff;box-shadow:0 0 0 1px var(--blue)}
+.decision .title-row>span:first-child{display:flex;align-items:center;gap:9px;font-weight:600}
+.decision h3{font-size:1.16rem;margin:14px 0 4px}
+.decision p{font-size:.94rem;margin-top:5px}
+.quote{color:var(--blue)}
+.quote b{font-size:1.4rem}
+.confirm-row{margin-top:20px;padding-top:16px;border-top:1px solid var(--line)}
+.retry{margin-top:20px}
+.schedule .note{margin-top:16px}
+.task{grid-template-columns:2.1fr 3.4fr 1fr .8fr;gap:14px}
+.task label{display:flex;align-items:center;gap:12px}
+.task label b,.due{font-size:.94rem}
+.task .due,.taskhead>span:not(:first-child){text-align:center}
+.axis,.gantt{position:relative;height:24px}
+.axis span{position:absolute;transform:translateX(-50%)}
+.gantt{background:linear-gradient(90deg,#e5ebf5 1px,transparent 1px) 0 0 / calc(100% / var(--n)) 100%;border-right:1px solid #e6ecf6}
+.duration{position:absolute;top:4px;height:16px;min-width:3px;background:#477ff2;border-radius:4px}
+.duration.violet{background:#9774ed}
+.duration.mint{background:#28b69d}
+.duration.dashed{background:#e4eeff;border:1px dashed #548cf0}
+.done .link,.audit-row .ico{color:var(--mint)}
+.schedule>.meta:last-child{margin-top:15px}
+.monitor .actions{margin:18px 0}
+.audit{align-items:start}
+.audit-row{display:flex;align-items:center;gap:14px;justify-content:space-between;padding:15px 0;border-bottom:1px solid var(--line)}
+.audit-row:last-child{border:0;padding-bottom:0}
+.audit-row .ico{margin-right:7px}
+.audit .panel>p{margin-top:16px}
+.events{list-style:none;margin:12px 0;padding:0;max-height:400px;overflow:auto}
+.events li{border-bottom:1px solid var(--line);padding:12px 0}
+.events time,.events p{color:var(--muted);font-size:.89rem}
+.events time{margin-right:12px}
+.events p{margin-top:3px}
 
-// 道具屋清單
-const REWARDS = [
-  { id: 1, merchant: "阿珠豆腐店", item: "極品豆腐冰淇淋", cost: 10, icon: "🍦", rarity: "Common" },
-  { id: 2, merchant: "深坑秘境茶行", item: "千年鐵觀音 卷軸", cost: 25, icon: "🍵", rarity: "Rare" },
-  { id: 3, merchant: "串燒工房", item: "火焰串燒豆腐", cost: 50, icon: "🍢", rarity: "Epic" },
-];
+@media(max-width:1120px){
+  .mast{gap:32px}
+  nav{gap:22px}
+  .tools{gap:12px}
+  .agency{padding:19px 15px;gap:11px}
+  .hero{padding-left:28px}
+  .scene{background-size:min(76vw,758px) auto}
+  .balance{gap:22px}
+  .grid2 .panel{padding:22px}
+  .tag{font-size:.84rem;padding:3px 8px}
+  .agency .tile{width:43px;height:43px}
+  .task{grid-template-columns:2.4fr 2.4fr 1fr 1fr;gap:10px}
+}
+@media(max-width:960px){
+  :root{--space:17px}
+  .mast{gap:22px}
+  nav{gap:16px}
+  .navlink{font-size:.92rem}
+  .tools .divider,.persona b,.persona .ico{display:none}
+  .grid2{grid-template-columns:minmax(0,1.4fr) minmax(280px,1fr)}
+  .agency{flex-direction:column;align-items:flex-start}
+  .agency-main{width:100%}
+  .hero{min-height:205px}
+  .scene{background-size:auto 86%;right:-20px}
+  .facts{gap:8px}
+  .facts span{font-size:.94rem}
+  .hero-text{max-width:61%}
+  .figures{font-size:.93rem}
+  .figures strong{font-size:1.35rem}
+  .compare-row{grid-template-columns:1.7fr .75fr .9fr 1.25fr 2.5rem;gap:12px}
+  .task{grid-template-columns:2.5fr 1.8fr 1.05fr 1fr}
+  .axis,.gantt{font-size:.8rem}
+}
+@media(max-width:810px){
+  .wrap{width:min(93%,705px)}
+  .mast{height:auto;display:grid;grid-template-columns:1fr auto;gap:0}
+  .brand{justify-self:start;height:62px;font-size:1.45rem}
+  .brand img{width:33px;height:33px}
+  .tools{grid-row:1;grid-column:2}
+  nav{width:100%;grid-column:1/-1;grid-row:2;justify-content:space-between;gap:5px}
+  .navlink{height:48px;gap:7px}
+  main.wrap{padding-top:18px}
+  .hero{padding:22px 24px;min-height:218px}
+  .hero-text{max-width:56%}
+  .facts{flex-direction:column;align-items:start;margin:9px 0 15px;gap:4px}
+  .facts i{display:none}
+  .scene{right:-52px;background-size:auto 79%}
+  .grid2{grid-template-columns:1fr}
+  .balance{justify-content:space-around;gap:clamp(18px,6vw,42px)}
+  .donut{max-width:165px}
+  .donut strong{font-size:1.8rem}
+  .grid3,.audit{grid-template-columns:1fr}
+  .agency{flex-direction:row;align-items:center;gap:18px;padding:20px}
+  .agency .tile{width:48px;height:48px}
+  .panel{padding:22px}
+  .grid3{gap:12px}
+  .progress ol{gap:16px}
+  .page-title{align-items:flex-start;flex-direction:column}
+  .compare-row{grid-template-columns:1fr 1fr auto;gap:12px;padding-block:18px}
+  .plan-name{grid-column:1/3;grid-row:1}
+  .compare-row .data-cell:nth-child(2){grid-column:3;grid-row:1;text-align:right}
+  .compare-row .data-cell:nth-child(3)::before,.compare-row .data-cell:nth-child(4)::before{display:block;color:var(--muted);font-size:.85rem}
+  .compare-row .data-cell:nth-child(3)::before{content:"首年總成本"}
+  .compare-row .data-cell:nth-child(4)::before{content:"保留持股"}
+  .compare-head,.taskhead,.gantt,.axis{display:none}
+  .task:not(.taskhead){grid-template-columns:minmax(0,1fr) 112px 90px}
+  .legend span:last-child{margin-left:0}
+  footer.wrap{flex-direction:column;font-size:.8rem;text-align:center}
+}
+@media(max-width:600px){
+  :root{--space:14px;--radius:16px}
+  .wrap{width:calc(100% - 32px)}
+  .brand{font-size:1.32rem;gap:4px;height:58px}
+  .brand img{width:29px;height:29px}
+  .persona span{width:31px;height:31px}
+  .tools{gap:10px}
+  .secondary.small{padding:7px 10px;min-height:35px}
+  .navlink{height:46px;font-size:.91rem}
+  .navlink .ico{display:none}
+  main.wrap{padding-top:14px}
+  .hero{padding:19px 18px;min-height:230px;border-radius:16px;align-items:start}
+  .hero h1{font-size:1.58rem}
+  .eyebrow{margin-bottom:6px;font-size:.86rem}
+  .hero-text{max-width:100%}
+  .facts{margin:8px 0 12px}
+  .facts span{font-size:.88rem;gap:6px}
+  .facts .ico{width:16px}
+  .edit{font-size:.865rem;min-height:35px;padding:6px 10px}
+  .scene{background-size:auto 54%;right:-57px;width:calc(100% + 57px);mask-image:linear-gradient(90deg,transparent 15%,black 42%)}
+  .panel,.grid2 .panel{padding:18px}
+  h1{font-size:1.58rem}
+  h2{font-size:1.14rem}
+  .balance{padding:16px 0;gap:14px}
+  .donut{width:34%}
+  .donut strong{font-size:clamp(1.15rem,5.5vw,1.6rem)}
+  .donut span{font-size:.78rem}
+  .figures .goal{padding:0 0 9px;margin-bottom:4px}
+  .figures .gap{padding:9px 0 0;margin-top:4px}
+  .figures>div{gap:3px;padding:4px 0;font-size:.875rem}
+  .figures div>span{gap:6px}
+  .figures strong{font-size:1.1rem}
+  .figures strong small{font-size:.86rem}
+  .figures .gap strong{font-size:1.26rem}
+  .dot{width:9px;height:9px}
+  .hint{align-items:flex-start;padding-top:11px;font-size:.835rem}
+  .hint .ico{margin-top:2px}
+  .overview .meta{font-size:.8rem}
+  .agency{gap:12px}
+  .agents{margin-top:20px}
+  .page-title{margin:6px 0 16px}
+  .actions{gap:8px}
+  .page-title .actions button,.monitor .actions button{padding:7px 11px;font-size:.91rem;min-height:40px;gap:6px}
+  .compare-row{grid-template-columns:1fr 1.24fr auto;gap:12px 8px;font-size:.92rem}
+  .compare-row .data-cell:nth-child(2){min-width:60px}
+  .compare-row .data-cell:nth-child(3){grid-column:1}
+  .compare-row .data-cell:nth-child(4){grid-column:2/-1}
+  .compare-row .link{grid-column:1/-1;justify-self:stretch;padding:8px 0;background:#f5f8ff;border-radius:9px}
+  .plan-name{gap:8px;align-items:start}
+  .letter{width:28px;height:28px;font-size:1rem}
+  .plan-name small,.data-cell small{font-size:.84rem}
+  .decision{padding:16px}
+  .confirm-row button{width:100%}
+  .task:not(.taskhead){grid-template-columns:1fr auto;gap:4px 8px}
+  .task label{grid-column:1/-1}
+  .due{justify-self:start;margin-left:32px}
+  .task .link{min-height:35px}
+  .dialog-title,.dialog-actions,.dialog-body{padding:16px}
+  .dialog-body{gap:12px}
+  .dialog-actions button{font-size:.92rem;padding:9px 12px}
+  .presets{gap:6px}
+  .permission{gap:10px}
+  .permission .tile{display:none}
+  .fields{gap:10px}
+  .field{font-size:.86rem}
+  #preference{grid-template-columns:1fr}
+  .retry .secondary,.retry .primary{padding:8px 10px}
+  dl>div{grid-template-columns:85px 1fr}
+}
+@media(max-width:390px){
+  .scene{background-size:auto 48%;right:-60px}
+  .balance{gap:12px}
+  .figures>div{flex-wrap:wrap}
+  .figures .goal>span{font-size:.82rem}
+  .figures .gap strong{font-size:1.09rem}
+  .donut{width:31%}
+  .hero{padding:16px;min-height:218px}
+  .mast .secondary{font-size:.82rem}
+  .figures .gap i{display:none}
+  .fields{grid-template-columns:1fr}
+  .dialog-actions button{font-size:.865rem;padding:8px 9px}
+}
+@media print{
+  @page{size:A4 landscape;margin:12mm}
+  :root{background:#fff;font-size:14px}
+  header,.actions,#toast,.monitor,.skip,.page-title button{display:none!important}
+  .wrap{width:100%}
+  .panel{box-shadow:none}
+  .task:not(.taskhead){grid-template-columns:2fr 2fr 1fr .9fr;gap:4px 18px;break-inside:avoid;padding:6px 0}
+  .axis,.gantt,.print-only{display:block!important}
+  .taskhead{display:grid}
+  .print-only{grid-column:1/-1;font-size:12px;color:#546481;margin-left:30px}
+  .gantt,.duration{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+  .schedule{border:0;padding:0}
+  main.wrap{padding:0;min-height:0}
+  footer.wrap{justify-content:center;padding-block:8px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 
-const App = () => {
-  const [activeTab, setActiveTab] = useState('map');
-  const [selectedPoi, setSelectedPoi] = useState(null);
-  const [showChat, setShowChat] = useState(false);
-  const [coins, setCoins] = useState(128);
-  const [level, setLevel] = useState(15);
-  const [hp, setHp] = useState(85); // 體力/飽食度
-  const [chatLog, setChatLog] = useState([
-    { role: 'npc', text: '「勇者啊，歡迎來到深坑！我是這間老街的守護者——廳長。你準備好揭開消失的藍染配方之謎了嗎？」' }
-  ]);
-  const [inputValue, setInputValue] = useState('');
+.inline-check{display:flex;align-items:center;gap:10px;cursor:pointer}
+#dialogNotice{color:#8e521a;background:#fff4e6;padding:8px 22px;font-size:.92rem}
+.blocked .plan-name .composition{color:var(--muted)}
+@media(min-width:601px) and (max-width:1060px){
+  .scene{mask-image:linear-gradient(90deg,transparent 0%,transparent 29%,black 48%)}
+  .hero-text{max-width:50%}
+  .facts{flex-direction:column;align-items:flex-start;gap:4px}
+  .facts i{display:none}
+}
+@media(min-width:601px) and (max-width:720px){
+  .scene{background-size:auto 68%;right:-72px}
+}
+@media(max-width:360px){
+  .scene{background-size:auto 43%;right:-50px}
+  .donut span{font-size:.75rem}
+  .figures>div{justify-content:space-between}
+  .figures .goal span,.figures .gap span{width:100%;margin-bottom:2px}
+  .donut{width:35%}
+  .navlink{font-size:.84rem}
+  .overview .meta{font-size:.77rem}
+  .progress li{gap:9px}
+}
 
-  const handleSendMessage = () => {
-    if (!inputValue.trim()) return;
-    const newLog = [...chatLog, { role: 'user', text: inputValue }];
-    setChatLog(newLog);
-    setInputValue('');
 
-    setTimeout(() => {
-      setChatLog(prev => [...prev, { 
-        role: 'npc', 
-        text: `「唔...關於『${inputValue}』，集順廟前的保儀大夫或許能給你啟示。去那裡感受祂的威嚴吧！」` 
-      }]);
-    }, 1000);
-  };
+</style>
+</head>
+<body>
+  <a href="#main" class="skip">跳到主要內容</a>
+  <header><div class="wrap mast">
+    <button class="brand" data-act="home" aria-label="FinPath 首頁"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MCA0MCI+PHBhdGggZD0iTTEgMTMgMzggMiAyMSAxOCA5IDIyWiIgZmlsbD0iIzM0NzVmZiIvPjxwYXRoIGQ9Ik05IDI1IDIxIDIwIDM4IDIgMjQgMzcgMTcgMjdaIiBmaWxsPSIjMTc0OGQ4Ii8+PHBhdGggZD0iTTkgMjUgMTcgMjcgMTAgMzRaIiBmaWxsPSIjODBiOGZmIi8+PC9zdmc+Cg==" alt="">FinPath</button>
+    <nav aria-label="主要功能" id="nav"></nav>
+    <div class="tools" id="tools"></div>
+  </div></header>
+  <main class="wrap" id="main" tabindex="-1"></main>
+  <footer class="wrap"><span>FinPath <i></i> 數位創新沙龍 · Group 2</span><span>教學模擬，所有金額與條件均為假設，不提供實際投資建議或交易服務。</span></footer>
+  <dialog aria-labelledby="dialogTitle" id="dialog"></dialog>
+  <div role="status" id="toast" aria-live="polite"></div>
+  <noscript>請開啟 JavaScript 以使用互動試算。</noscript>
+<script>
+// Pure, deterministic functions. All amounts use NT$10,000. D1 is the first planning day.
+(function (global) {
+  'use strict';
+  const example = '我錄取了密西根大學 Ross MBA，讀書大約需要 700 萬。爸媽存了 200 萬，我自己有 30 萬，還差 470 萬，而且只剩 21 天要備齊財力證明。銀行說學貸最多 100 萬、要保證人、8 週才核貸。我爸有股票，那是他的退休金，家裡也有保單。我該怎麼安排？';
+  const defaults = Object.freeze({
+    school:'密西根大學 Ross MBA', target:700, self:30, deposit:200, days:21,
+    loan:100, approval:56, accepts:false, paid:false, budget:null, stocks:600, policy:200,
+    preference:'protect', floor:40
+  });
+  const rules = Object.freeze({loan:.02, policy:.04, sale:.05, fee:.0044, pledge:.035,
+    advance:.6, ltv:.75, margin:1.3, buffer:5, review:6, decision:3});
+  const roles = {loan:'銀行',policy:'保險',sale:'證券',pledge:'證券'};
+  const names = {loan:'留學貸款',policy:'保單借款',sale:'賣出持股',pledge:'股票質押'};
+  const round = (n, places=2) => Math.round((n + Number.EPSILON) * 10 ** places) / 10 ** places;
+  const units = n => n.toLocaleString('zh-TW',{maximumFractionDigits:2});
+  const gap = (target, available) => round(Math.max(0,target-available));
+  function understand(text) {
+    // This parser only recognises the case vocabulary. Unknown fields must be confirmed manually.
+    const s = text.normalize('NFKC').replace(/(\d),(?=\d{3})/g,'$1').replace(/\s+/g,' ');
+    const found = {};
+    const school = s.match(/(?:錄取(?:了)?|就讀|申請到|要去|考上|我要去)\s*([^,。!！?？、\n]{2,46}?)(?:[,.。!！?？、]|$)/);
+    if(school) found.school = school[1].trim().replace('Ross 的 MBA','Ross MBA').replace('密西根 Ross','密西根大學 Ross');
+    function amount(key, label) {
+      const match = s.match(new RegExp('(?:'+label+')' + '[^0-9,。;、]{0,12}?([0-9]+(?:\\.[0-9]+)?)\\s*(萬|元)'));
+      if(match) found[key] = round(Number(match[1])/(match[2]==='元'?10000:1));
+    }
+    amount('target','需要|所需|預算|目標|費用|學費|總共要|總額|財力證明(?:金額)?(?:要|為|是|約)');
+    amount('self','我自己|本人|自己|我的存款|我有|我存|個人存款');
+    amount('deposit','爸媽|父母|家長|定存|家裡存');
+    amount('loan','學貸|留學貸款');
+    amount('statedGap','還差|缺口|差額');
+    const days = s.match(/(?:剩下?|期限|還有|限時|必須在|要在|倒數|只有|距離)\D{0,5}?(\d+)\s*(天|日|週)/) || s.match(/(\d+)\s*(天|日|週)(?:內|要|後要)/);
+    const approval = s.match(/(\d+)\s*(週|周|天|日)[^，,。]{0,5}?(?:核貸|核准)/) || s.match(/(?:核貸|核准)[^\d,。]{0,6}(\d+)\s*(週|周|日|天)/);
+    if(days) found.days = +days[1]*(days[2]==='週'?7:1);
+    if(approval) found.approval = +approval[1]*(/[週周]/.test(approval[2])?7:1);
+    if(/不接受核貸|只(?:收|計|接受)(?:已入帳)?存款/.test(s)) found.accepts = false;
+    else if(/(?:可用|接受|承認)核貸證明/.test(s)) found.accepts = true;
+    if(/不想質押|不質押|不要追繳|避免追繳/.test(s)) found.preference='avoid';
+    else if(/退休|少賣|保留持股/.test(s)) found.preference='protect';
+    else if(/成本最低|費用最低/.test(s)) found.preference='cost';
+    found.sources = [/(學貸|留學貸款)/, /定存|爸媽存|父母存/, /保單|保險/, /持股|股票|台股/]
+      .flatMap((re,i)=>re.test(s)?[['學貸','定存','保單','持股'][i]]:[]);
+    return found;
+  }
+  function milestones(days) {
+    return {decision:rules.decision, funds:days-rules.buffer-rules.review, proof:days-rules.buffer, due:days};
+  }
+  // Each worker receives a scoped payload. Never give another subsidiary's raw balances to a worker.
+  function dispatch(input, consent) {
+    if(!consent.share||!consent.reviewed) return {};
+    return {
+      bank:{loan:input.loan,approval:input.approval,paid:input.paid,
+        ...(consent.deposit?{deposit:input.deposit}:{})},
+      ...(consent.policy?{insurance:{policy:input.policy}}:{}),
+      ...(consent.stocks?{securities:{stocks:input.stocks}}:{})
+    };
+  }
+  function bank({loan,approval,paid,deposit=0}) {
+    return {deposit, cards:[{id:'loan',limit:loan,rate:rules.loan,days:approval,
+      timing:paid?'模擬核貸當日撥款':'核貸時間，撥款日未定',condition:'小安提出申請，需保證人',
+      risk:paid?'仍須確認學貸用途與還款條件。':'核貸與撥款時間可能不同，須確認學校採認方式。',
+      source:'提案第 11、18 頁 · 學貸條件與撥款假設'}]};
+  }
+  function insurance({policy}) {
+    return [{id:'policy',limit:round(policy*rules.ltv),rate:rules.policy,days:7,
+      timing:'約 3 至 5 個營業日',condition:'要保人本人申請，額度按保價金 75% 估算',
+      risk:'未繳利息可能侵蝕保障，借款本息超出保價金有停效風險。',source:'提案第 11、18 頁 · 保單借款試算'}];
+  }
+  function securities({stocks}) {
+    return [{id:'sale',limit:stocks,rate:rules.sale,fee:rules.fee,days:4,
+      timing:'含下單及 T+2 交割',condition:'持有人本人決定，試算假設另備交易費用',
+      risk:'可能在低點賣出，退休持股與未來收益會減少。',source:'提案第 11、18 頁 · 交割與成本假設'},
+    {id:'pledge',limit:round(stocks*rules.advance),rate:rules.pledge,days:7,
+      timing:'約 3 至 5 個營業日',condition:'持有人本人申請，額度按市值 60% 估算',
+      risk:'示意維持率低於 130% 時可能被追繳，未補足有遭處分風險。',source:'提案第 11、18 頁 · 質押成數與維持率假設'}];
+  }
+  function recordCards(result) {
+    return result.map(c=>({...c,owner:roles[c.id],name:names[c.id]}));
+  }
+  function funding(input, deposit, cards) {
+    const available=round(input.self+deposit), missing=gap(input.target,available);
+    const limits=Object.fromEntries(cards.map(c=>[c.id,c.limit]));
+    if(!missing) return {available,missing,combos:[['S',{}]]};
+    const loan=Math.min(limits.loan||0,missing), p=Math.min(limits.policy||0,missing);
+    // An absent authorisation never becomes permission to fall back to the same asset.
+    const combos = [
+      ['A',{loan,sale:round(missing-loan)}],
+      ['B',{sale:missing}],
+      ['C',{policy:p,sale:round(missing-p)}],
+      ['D',{policy:p,pledge:round(missing-p)}]
+    ];
+    return {available,missing,combos};
+  }
+  function inspect(cards,consent,actions=[]) {
+    const allowed = {loan:consent.share,policy:consent.policy,sale:consent.stocks,pledge:consent.stocks};
+    return [
+      ['跨公司資料共享',!!consent.share,'學生同意本次目的與最小必要資料範圍。'],
+      ['家長資產授權',!!consent.share && !!consent.reviewed && cards.every(c=>allowed[c.id]),'家長已回覆，未授權項目不派工。'],
+      ['費用、來源與風險',!!cards.length && cards.every(c=>c.source&&c.risk&&c.condition&&Number.isFinite(c.rate)&&c.days>0&&c.limit>=0),'逐卡檢查來源、費用、依賴條件、時程和風險。'],
+      ['責任歸屬',!!cards.length && cards.every(c=>c.owner&&c.owner===roles[c.id]) && actions.every(t=>t.owner&&t.source),'每張建議卡與行動均有明確負責單位。'],
+      ['人工決策',actions.every(t=>!t.execute),'不串接下單、借貸、核保或付款，僅記錄模擬進度。']
+    ];
+  }
 
-  const renderMap = () => (
-    <div className="relative w-full h-full bg-[#0a0f1a] rounded-[2.5rem] overflow-hidden shadow-inner border-[6px] border-[#1e293b]">
-      {/* 網格雷達地圖 */}
-      <div className="absolute inset-0 opacity-40 pointer-events-none">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,_#3b82f633_0%,_transparent_70%)]"></div>
-        <div className="w-full h-full grid grid-cols-12 grid-rows-12">
-            {[...Array(144)].map((_, i) => <div key={i} className="border-[0.2px] border-blue-500/20"></div>)}
-        </div>
-      </div>
+  function coordinate(input, cards, amounts, id, dates) {
+    const byId=Object.fromEntries(cards.map(c=>[c.id,c]));
+    const lines=Object.entries(amounts).filter(([,n])=>n>0);
+    const issues=[];
+    // Prevent duplicate plans when one source alone would cover the whole gap.
+    if(id==='A'&&!amounts.loan) issues.push('沒有可用的學貸額度。');
+    if((id==='C'||id==='D')&&!amounts.policy) issues.push(byId.policy?'保單無可借額度。':'保單未授權。');
+    if(id==='D'&&amounts.policy&&!amounts.pledge) issues.push('保單已足額，與 C 案相同。');
+    let annual=0,fee=0,arrival=0;
+    for(const [key,n] of lines) {
+      const c=byId[key];
+      if(!c) { issues.push(names[key]+'未授權。'); continue; }
+      if(n>c.limit) issues.push(c.name+'超出額度 '+units(round(n-c.limit))+' 萬。');
+      const when=key==='loan'?c.days:dates.decision+c.days;
+      arrival=Math.max(arrival,when);
+      if(key==='loan') {
+        const limit=input.accepts?dates.proof:dates.funds;
+        if(when>limit) issues.push('核貸要到 D'+when+'，超過 D'+limit+' 的'+(input.accepts?'備件':'到帳')+'期限。');
+        else if(!input.accepts&&!input.paid) issues.push('只計已入帳存款，學貸撥款日尚未確定。');
+      } else if(when>dates.funds) issues.push(c.name+'最快 D'+when+'，超過 D'+dates.funds+' 的到帳期限。');
+      annual+=n*c.rate;
+      fee+=n*(c.fee||0);
+    }
+    const total=round(annual+fee,4);
+    const retained=byId.sale?round(byId.sale.limit-(amounts.sale||0)):null;
+    const pct=byId.sale?.limit?round(100*retained/byId.sale.limit,1):null;
+    const preferenceIssue=input.preference==='protect'&&amounts.sale&&pct<input.floor?
+      '僅保留 '+Math.round(pct)+'% 持股，低於家長設定的 '+input.floor+'%。':
+      input.preference==='avoid'&&amounts.pledge?'質押有追繳風險，與家長偏好不同。':'';
+    const over=input.budget!==null && total>input.budget;
+    const status=issues.length?'blocked':over?'budget':preferenceIssue?'reserve':'ready';
+    const reason=issues.length?issues.join(' '):over?'超出首年預算 '+units(input.budget)+' 萬。':preferenceIssue;
+    const maintenance=amounts.pledge&&byId.sale?byId.sale.limit/amounts.pledge:0;
+    const risk=lines.map(([k])=>byId[k]?.risk).filter(Boolean).join(' ');
+    return {id,amounts,lines,annual:round(annual,4),fee:round(fee,4),total,retained,pct,arrival,
+      title:lines.map(([k])=>names[k]).join('＋')||'現有存款',
+      risk: risk||'核對存款證明上的戶名、金額與提交日期。',maintenance,status,reason,
+      selectable:status==='ready'||status==='reserve'};
+  }
+  function analyze(input, consent) {
+    const tasks=dispatch(input,consent);
+    const dates=milestones(input.days);
+    const b=tasks.bank?bank(tasks.bank):{deposit:0,cards:[]};
+    const cards=recordCards([...b.cards,...(tasks.insurance?insurance(tasks.insurance):[]),
+      ...(tasks.securities?securities(tasks.securities):[])]);
+    const checks=inspect(cards,consent);
+    const passed=checks.every(c=>c[1]);
+    const {available,missing,combos}=funding(input,b.deposit,cards);
+    const plans=passed?combos.map(([id,amounts])=>coordinate(input,cards,amounts,id,dates)):[];
+    const ranked=plans.filter(p=>p.selectable).sort((a,b)=>
+      Number(a.status==='reserve')-Number(b.status==='reserve')||a.total-b.total);
+    return {cards,dates,checks,passed,available,missing,plans,ranked,scopes:Object.keys(tasks)};
+  }
+  function roadmap(input, consent, confirmedId) {
+    const a=analyze(input,consent);
+    const plan=a.ranked.find(p=>p.id===confirmedId);
+    if(!plan) return [];
+    const d=a.dates,tasks=[];
+    const letter=Boolean(plan.amounts.loan&&input.accepts&&(!input.paid||input.approval>d.funds));
+    const add=(id,start,end,title,owner,person,source,extra={})=>tasks.push({id,start,end,title,owner,person,source,...extra});
+    add('consent',1,2,'確認授權範圍與偏好','平台','小安與家長','本次授權紀錄',{fixed:true});
+    add('decision',2,d.decision,'確認資金缺口與方案 '+plan.id,'財務規劃','家長','方案比較與家長確認紀錄',{fixed:true});
+    for(const [key,n] of plan.lines) {
+      const card=a.cards.find(c=>c.id===key);
+      const loan=key==='loan';
+      const end=loan?card.days:d.funds;
+      const label=loan?(letter?'取得學貸核貸證明':'核對學貸入帳'):card.name;
+      add(key,loan?1:4,end,label+' '+units(n)+' 萬',card.owner,
+        loan?'小安、保證人':key==='policy'?'要保人（家長）':'持股家長',card.source,{amount:n});
+    }
+    if(!plan.amounts.loan&&input.loan>0&&a.missing>0)
+      add('later',1,Math.min(7,d.funds),'另送學貸申請 '+units(input.loan)+' 萬','銀行','小安、保證人','提案第 13 頁 · 後續繳費備用，不計入本次缺口',{optional:true});
+    // The letter can arrive independently of the deposit check. Only submission requires both.
+    const cash=plan.lines.map(([k])=>k).filter(k=>k!=='loan'||!letter);
+    add('verify',d.funds+1,d.funds+2,letter?'確認存款部分已入帳':'確認入帳及證明文件','監控','小安與家長','各資金來源回報與核貸文件',{requires:cash});
+    add('proof',d.funds+3,d.proof,'集中資金並開立存款證明','銀行','存款人','情境設定中的學校採認條件',{requires:['verify']});
+    add('submit',d.proof+1,d.due,letter?'提交存款與核貸證明':'提交財力證明','平台提醒','小安','情境設定中的校方期限',{requires:letter?['proof','loan']:['proof']});
+    return inspect(a.cards,consent,tasks).every(c=>c[1])?tasks:[];
+  }
+  function taskStatus(task, progress, event) {
+    if(task.fixed) return '完成';
+    if(event?.hold && (task.requires || task.id===event.lateId)) return '待核對';
+    if(task.requires?.some(key=>!progress.has(key))) return '待前項';
+    if(progress.has(task.id)) return '完成';
+    return task.optional?'選做':'待辦';
+  }
+  function clearDependents(tasks, progress, key){
+    progress.delete(key);
+    for(const task of tasks){
+      if(task.requires?.includes(key) && progress.has(task.id))clearDependents(tasks,progress,task.id);
+    }
+  }
+  function monitor(input, plan, event) {
+    if(event==='late') {
+      const late=plan.lines.find(([k])=>k!=='loan')||plan.lines[0];
+      return late?{lateId:late[0],title:names[late[0]]+'延誤',message:'待核對 '+units(late[1])+' 萬。暫停開立存款證明，先由'+roles[late[0]]+'確認到帳時間，再由家長重新比較可行來源。',hold:true}:null;
+    }
+    if(event==='paid' && input.loan && !plan.amounts.loan && plan.id!=='S') return {title:'後續學貸已撥款',message:'另列 '+units(input.loan)+' 萬作為後續學年費用。本次財力證明不重複計入，提前還款須先確認用途限制。'};
+    if(event==='market' && plan.maintenance) {
+      const ratio=plan.maintenance*.65;
+      const need=round(Math.max(0,rules.margin-ratio)*plan.amounts.pledge);
+      return {title:'模擬股價下跌 35%',message:'維持率變為 '+round(100*ratio,1)+'%。'+(need?'低於示意門檻，擔保品市值距 130% 還差 '+units(need)+' 萬。請持有人向券商確認並重評方案。':'仍在示意門檻之上，持續追蹤。'),hold:need>0};
+    }
+    return null;
+  }
+  const api = {example,defaults,rules,names,roles,units,round,gap,understand,dispatch,analyze,inspect,roadmap,monitor,taskStatus,clearDependents};
+  if(typeof module!=='undefined'&&module.exports) module.exports=api;
+  else global.FinPath=api;
+})(globalThis);
 
-      {/* 導航線條 */}
-      <svg className="absolute inset-0 w-full h-full pointer-events-none">
-        <path d="M 15 55 L 45 35 L 75 25" fill="none" stroke="rgba(59, 130, 246, 0.4)" strokeWidth="3" strokeDasharray="10 5" />
-        <path d="M 35 75 L 45 35" fill="none" stroke="rgba(59, 130, 246, 0.4)" strokeWidth="2" strokeDasharray="5 5" />
-      </svg>
+;
 
-      {/* 任務點位 */}
-      {POIS.map(poi => (
-        <button
-          key={poi.id}
-          onClick={() => setSelectedPoi(poi)}
-          className={`absolute transform -translate-x-1/2 -translate-y-1/2 transition-all duration-300 ${
-            poi.status === 'locked' ? 'opacity-30' : 'hover:scale-110'
-          }`}
-          style={{ left: `${poi.coords.x}%`, top: `${poi.coords.y}%` }}
-        >
-          <div className="relative group">
-            <div className={`p-1.5 rounded-lg border-2 shadow-[0_0_15px_rgba(59,130,246,0.5)] ${
-              poi.status === 'completed' ? 'bg-emerald-500 border-emerald-300' : 'bg-blue-600 border-blue-300 animate-pulse'
-            }`}>
-               {poi.type === 'Shrine' ? <Shield className="w-6 h-6 text-white" /> : <Sword className="w-6 h-6 text-white" />}
-            </div>
-            <div className="absolute top-10 left-1/2 -translate-x-1/2 whitespace-nowrap">
-               <span className="bg-black/80 border border-white/20 text-white text-[9px] px-2 py-0.5 rounded-md font-mono">
-                  {poi.name}
-               </span>
-            </div>
-          </div>
-        </button>
-      ))}
-
-      {/* 玩家標記 */}
-      <div className="absolute left-[38%] top-[52%] pointer-events-none z-10">
-        <div className="relative">
-          <div className="absolute -inset-4 bg-blue-500/30 rounded-full animate-ping"></div>
-          <div className="relative bg-white p-1 rounded-full shadow-[0_0_10px_white]">
-            <Navigation className="w-5 h-5 text-blue-600 fill-current transform rotate-45" />
-          </div>
-        </div>
-      </div>
-
-      {/* 任務詳細浮窗 (RPG 風格) */}
-      {selectedPoi && (
-        <div className="absolute bottom-6 left-4 right-4 bg-[#1a2235]/95 border-2 border-blue-400/50 rounded-2xl p-4 backdrop-blur-md shadow-2xl animate-in fade-in zoom-in">
-          <div className="flex justify-between items-center mb-1">
-            <span className="text-[10px] font-bold text-blue-400 tracking-tighter uppercase italic">{selectedPoi.type} AREA</span>
-            <button onClick={() => setSelectedPoi(null)} className="text-blue-300 hover:text-white"><X size={20}/></button>
-          </div>
-          <h3 className="text-xl font-black text-white mb-2 tracking-wide">{selectedPoi.name}</h3>
-          <p className="text-xs text-blue-100/70 mb-4 leading-relaxed">{selectedPoi.description}</p>
-          <div className="flex gap-2">
-            <button 
-              onClick={() => { setShowChat(true); setSelectedPoi(null); }}
-              className="flex-1 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white py-3 rounded-xl font-bold flex items-center justify-center gap-2 shadow-lg shadow-blue-900/40 transition-all active:scale-95"
-            >
-              <Scroll size={18} /> 開始對話
-            </button>
-          </div>
-        </div>
-      )}
-    </div>
-  );
-
-  const renderChat = () => (
-    <div className="flex flex-col h-full bg-[#0a0b14] relative">
-      {/* 背景裝飾 */}
-      <div className="absolute inset-0 opacity-10 pointer-events-none bg-[url('https://www.transparenttextures.com/patterns/dark-matter.png')]"></div>
-      
-      {/* 頂部 NPC 資訊 */}
-      <div className="z-10 p-6 flex flex-col items-center">
-        <div className="w-32 h-32 relative mb-4">
-           <div className="absolute inset-0 bg-blue-500 rounded-full animate-pulse blur-xl opacity-30"></div>
-           <div className="relative w-full h-full bg-gradient-to-b from-blue-400 to-blue-800 rounded-full border-4 border-white shadow-2xl flex items-center justify-center overflow-hidden">
-             <User size={64} className="text-white mt-4" />
-           </div>
-        </div>
-        <div className="bg-white/10 backdrop-blur px-4 py-1 rounded-full border border-white/20">
-          <h2 className="text-white font-black tracking-widest text-lg">深坑廳長</h2>
-        </div>
-      </div>
-
-      {/* 經典 RPG 對話區域 */}
-      <div className="flex-1 overflow-y-auto p-6 space-y-6 z-10">
-        {chatLog.map((msg, i) => (
-          <div key={i} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'} animate-in slide-in-from-bottom-2`}>
-            <div className={`max-w-[85%] p-4 rounded-2xl shadow-lg border-2 ${
-              msg.role === 'user' 
-                ? 'bg-blue-600 border-blue-400 text-white rounded-tr-none' 
-                : 'bg-[#151b2d] border-[#3b82f6]/50 text-blue-50 rounded-tl-none'
-            }`}>
-              <p className="text-sm font-medium leading-relaxed">{msg.text}</p>
-            </div>
-          </div>
-        ))}
-      </div>
-
-      {/* 輸入控制 (固定底部) */}
-      <div className="p-6 bg-white/5 border-t border-white/10 z-10">
-        <div className="flex gap-2">
-          <input 
-            type="text" 
-            value={inputValue}
-            onChange={(e) => setInputValue(e.target.value)}
-            onKeyPress={(e) => e.key === 'Enter' && handleSendMessage()}
-            placeholder="請輸入冒險指令..."
-            className="flex-1 bg-black/40 border-2 border-blue-900/50 rounded-2xl px-5 py-4 text-white placeholder-blue-300/30 focus:outline-none focus:border-blue-500 transition-all font-mono"
-          />
-          <button 
-            onClick={handleSendMessage}
-            className="bg-blue-600 text-white p-4 rounded-2xl hover:bg-blue-500 shadow-lg shadow-blue-900/50 transition-all active:scale-90"
-          >
-            <Zap className="fill-current" size={24} />
-          </button>
-        </div>
-        <button 
-          onClick={() => setShowChat(false)}
-          className="mt-4 w-full text-center text-blue-400 text-xs font-bold tracking-widest uppercase hover:text-white"
-        >
-          [ 關閉對話視窗 ]
-        </button>
-      </div>
-    </div>
-  );
-
-  const renderStore = () => (
-    <div className="p-6 h-full overflow-y-auto bg-[#0a0b14]">
-      {/* 狀態卡片 */}
-      <div className="mb-8 bg-gradient-to-br from-[#1e293b] to-[#0f172a] rounded-[2rem] p-6 border-2 border-blue-500/30 shadow-2xl relative overflow-hidden">
-        <div className="absolute -right-4 -top-4 text-blue-500/10"><Coins size={120}/></div>
-        <div className="relative z-10">
-          <div className="flex justify-between items-start mb-4">
-             <div>
-               <p className="text-[10px] text-blue-400 font-black tracking-widest uppercase mb-1">Adventure Fund</p>
-               <div className="flex items-center gap-2">
-                  <Coins className="text-yellow-400 w-8 h-8 fill-current" />
-                  <span className="text-4xl font-black text-white italic">{coins}</span>
-               </div>
-             </div>
-             <div className="text-right">
-                <p className="text-[10px] text-blue-400 font-black tracking-widest uppercase mb-1">Rank</p>
-                <span className="text-white font-bold bg-blue-600 px-3 py-1 rounded-lg">A級冒險者</span>
-             </div>
-          </div>
-          <div className="space-y-2">
-             <div className="flex justify-between text-[10px] font-bold text-blue-200">
-               <span>體力飽食度</span>
-               <span>{hp}/100</span>
-             </div>
-             <div className="h-2 bg-black rounded-full overflow-hidden border border-blue-900/50">
-                <div className="h-full bg-gradient-to-r from-red-500 to-orange-400 transition-all duration-1000" style={{width: `${hp}%`}}></div>
-             </div>
-          </div>
-        </div>
-      </div>
-
-      <h3 className="font-black text-white mb-4 text-lg tracking-widest flex items-center gap-2 border-l-4 border-blue-500 pl-3">
-        道具屋〈阿珠商會〉
-      </h3>
-      
-      <div className="grid gap-4">
-        {REWARDS.map(reward => (
-          <div key={reward.id} className="bg-[#151b2d] p-5 rounded-3xl border border-white/5 flex items-center justify-between hover:bg-[#1a233b] transition-all group border-b-4 border-b-blue-900/30">
-            <div className="flex items-center gap-4">
-              <div className="relative">
-                <div className="absolute inset-0 bg-blue-500/20 blur-md rounded-full group-hover:bg-blue-400/40 transition-all"></div>
-                <div className="relative text-3xl bg-black/40 w-14 h-14 flex items-center justify-center rounded-2xl group-hover:scale-110 transition-transform border border-white/10">
-                  {reward.icon}
-                </div>
-              </div>
-              <div>
-                <div className="flex items-center gap-2 mb-1">
-                  <h4 className="font-bold text-white text-base">{reward.item}</h4>
-                  <span className={`text-[8px] px-1.5 py-0.5 rounded font-black uppercase tracking-tighter ${
-                    reward.rarity === 'Epic' ? 'bg-purple-600' : reward.rarity === 'Rare' ? 'bg-blue-600' : 'bg-slate-600'
-                  }`}>
-                    {reward.rarity}
-                  </span>
-                </div>
-                <p className="text-[10px] text-blue-300 font-medium tracking-wide">{reward.merchant}</p>
-              </div>
-            </div>
-            <button 
-              disabled={coins < reward.cost}
-              className={`px-5 py-3 rounded-2xl text-xs font-black transition-all shadow-lg ${
-                coins >= reward.cost 
-                  ? 'bg-gradient-to-b from-yellow-300 to-yellow-600 text-yellow-950 active:translate-y-1' 
-                  : 'bg-white/5 text-white/20'
-              }`}
-            >
-              {reward.cost} G
-            </button>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-
-  return (
-    <div className="flex flex-col items-center justify-center min-h-screen bg-[#05070a] font-sans p-4">
-      {/* 模擬手機外框 (更加 Cyber-Fantasy) */}
-      <div className="relative w-full max-w-[400px] h-[820px] bg-[#0a0b14] rounded-[3.5rem] shadow-[0_0_50px_rgba(0,0,0,0.8)] overflow-hidden border-[10px] border-[#1e293b] flex flex-col ring-2 ring-blue-500/20">
-        
-        {/* 手機狀態欄 */}
-        <div className="h-8 w-full flex justify-center items-center relative z-20">
-          <div className="w-28 h-5 bg-[#1e293b] rounded-b-xl absolute top-0"></div>
-          <div className="flex justify-between w-full px-8 text-[9px] font-black text-blue-300/50 mt-1">
-            <span>S-SYSTEM V.2.0</span>
-            <span>BAT 100%</span>
-          </div>
-        </div>
-
-        {/* 頂部玩家資訊 (RPG Status Style) */}
-        <div className="px-6 py-4 flex justify-between items-center bg-[#0a0b14] z-10">
-          <div className="flex items-center gap-3">
-            <div className="relative">
-              <div className="w-12 h-12 rounded-full bg-blue-600 border-2 border-white p-0.5 shadow-[0_0_15px_rgba(59,130,246,0.5)]">
-                <img src="https://api.dicebear.com/7.x/pixel-art/svg?seed=GaiaExplorer" alt="Player" className="w-full h-full rounded-full" />
-              </div>
-            </div>
-            <div>
-                <div className="flex items-center gap-1.5">
-                  <span className="text-[10px] font-black bg-white text-black px-1 rounded">LV.{level}</span>
-                  <h1 className="text-sm font-black text-white tracking-wider uppercase">Adventurer</h1>
-                </div>
-                <div className="w-24 h-1 bg-white/10 rounded-full mt-1.5 overflow-hidden">
-                   <div className="h-full bg-blue-500 w-[65%]"></div>
-                </div>
-            </div>
-          </div>
-          <div className="flex flex-col items-end">
-            <div className="flex items-center gap-1.5">
-               <Coins className="text-yellow-400 w-4 h-4 fill-current" />
-               <span className="text-lg font-black text-white italic">{coins} <span className="text-[10px] not-italic text-blue-400">G</span></span>
-            </div>
-          </div>
-        </div>
-
-        {/* 主內容區塊 */}
-        <div className="flex-1 relative overflow-hidden bg-black">
-          {activeTab === 'map' && renderMap()}
-          {activeTab === 'store' && renderStore()}
-          {activeTab === 'profile' && (
-            <div className="p-8 text-center flex flex-col h-full bg-[#0a0b14]">
-               <div className="mt-10 mb-8">
-                  <div className="w-32 h-32 bg-gradient-to-tr from-blue-600 to-cyan-400 rounded-full mx-auto p-1 shadow-[0_0_30px_rgba(59,130,246,0.3)]">
-                    <div className="w-full h-full bg-[#0a0b14] rounded-full flex items-center justify-center">
-                      <User size={48} className="text-blue-500" />
-                    </div>
-                  </div>
-               </div>
-               <h2 className="text-2xl font-black text-white mb-2 tracking-widest italic">個人傳記</h2>
-               <div className="grid grid-cols-2 gap-4 mt-6">
-                  <div className="bg-[#151b2d] p-4 rounded-3xl border border-white/5">
-                    <p className="text-3xl font-black text-blue-500 mb-1">05</p>
-                    <p className="text-[9px] text-blue-300 font-bold uppercase">解鎖區域</p>
-                  </div>
-                  <div className="bg-[#151b2d] p-4 rounded-3xl border border-white/5">
-                    <p className="text-3xl font-black text-blue-500 mb-1">12</p>
-                    <p className="text-[9px] text-blue-300 font-bold uppercase">文史成就</p>
-                  </div>
-                  <div className="bg-[#151b2d] p-4 rounded-3xl border border-white/5 col-span-2 flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                       <Gift className="text-pink-500" />
-                       <span className="text-xs font-bold text-white uppercase">稀有藏品</span>
-                    </div>
-                    <span className="text-xs text-slate-500">3 / 24</span>
-                  </div>
-               </div>
-               <button className="mt-auto mb-10 w-full py-4 bg-white/5 border border-white/10 rounded-2xl text-xs font-bold tracking-widest text-slate-400 hover:text-white transition-colors">
-                  冒險日誌記錄存檔 (LOGS)
-               </button>
-            </div>
-          )}
-          
-          {/* AI 聊天覆蓋層 */}
-          {showChat && (
-            <div className="absolute inset-0 z-50 animate-in slide-in-from-right duration-500">
-              {renderChat()}
-            </div>
-          )}
-        </div>
-
-        {/* 底部導航欄 (經典手遊底部選單) */}
-        <div className="h-24 bg-[#0f172a] border-t border-white/5 flex justify-around items-center px-4 z-20">
-          <button 
-            onClick={() => setActiveTab('map')}
-            className={`flex flex-col items-center gap-1 transition-all duration-300 ${activeTab === 'map' ? 'text-blue-400 -translate-y-2' : 'text-slate-500'}`}
-          >
-            <div className={`p-3 rounded-2xl transition-all ${activeTab === 'map' ? 'bg-blue-500/10 shadow-lg shadow-blue-500/20' : ''}`}>
-              <Navigation className={`w-6 h-6 ${activeTab === 'map' ? 'fill-current' : ''}`} />
-            </div>
-            <span className="text-[10px] font-black tracking-widest">探險</span>
-          </button>
-          
-          <button 
-            onClick={() => setActiveTab('store')}
-            className={`flex flex-col items-center gap-1 transition-all duration-300 ${activeTab === 'store' ? 'text-blue-400 -translate-y-2' : 'text-slate-500'}`}
-          >
-            <div className={`p-3 rounded-2xl transition-all ${activeTab === 'store' ? 'bg-blue-500/10 shadow-lg shadow-blue-500/20' : ''}`}>
-              <ShoppingBag className={`w-6 h-6 ${activeTab === 'store' ? 'fill-current' : ''}`} />
-            </div>
-            <span className="text-[10px] font-black tracking-widest">道具</span>
-          </button>
-
-          <button 
-            onClick={() => setActiveTab('profile')}
-            className={`flex flex-col items-center gap-1 transition-all duration-300 ${activeTab === 'profile' ? 'text-blue-400 -translate-y-2' : 'text-slate-500'}`}
-          >
-            <div className={`p-3 rounded-2xl transition-all ${activeTab === 'profile' ? 'bg-blue-500/10 shadow-lg shadow-blue-500/20' : ''}`}>
-              <User className={`w-6 h-6 ${activeTab === 'profile' ? 'fill-current' : ''}`} />
-            </div>
-            <span className="text-[10px] font-black tracking-widest">角色</span>
-          </button>
-        </div>
-
-        {/* 虛擬 Home Bar */}
-        <div className="h-2 w-full flex justify-center pb-2 bg-[#0f172a]">
-          <div className="w-32 h-1.5 bg-slate-800 rounded-full"></div>
-        </div>
-
-      </div>
-      
-      {/* 側邊 RPG 指引 (只在桌機顯示) */}
-      <div className="hidden lg:block fixed left-10 top-20 w-72 space-y-6">
-        <div className="bg-[#111827] border-2 border-blue-900/50 p-6 rounded-[2rem] shadow-2xl">
-          <h2 className="text-xl font-black text-blue-400 mb-4 flex items-center gap-2">
-             <Sword className="fill-current" /> 冒險者指南
-          </h2>
-          <div className="space-y-4 text-[13px] text-blue-100/60 leading-relaxed font-medium">
-             <p className="border-b border-white/5 pb-2">1. 點擊地圖上的「任務點」開啟冒險，與 NPC 交流獲取深坑文史知識。</p>
-             <p className="border-b border-white/5 pb-2">2. 消耗體力進行對話與解謎，成功後可獲得經驗值與 <span className="text-yellow-400 font-bold">DeepCoins (G)</span>。</p>
-             <p>3. 收集足夠的金幣後，前往「道具屋」兌換實體店家的消費卷軸。</p>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
+'use strict';
+const E=window.FinPath;
+const {round,units}=E;
+const $=s=>document.querySelector(s);
+const main=$('#main'),dialog=$('#dialog');
+const escapeHTML=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const icons={
+  home:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+  plan:'M4 19v-7h5v7zm11 0V5h5v14zM2 22h20M2 7h8M6 3v8',
+  compare:'M3 20V9h6v11zm12 0V4h6v16z',
+  calendar:'M6 5h12q3 0 3 3v10q0 3-3 3H6q-3 0-3-3V8q0-3 3-3zm1-3v6m10-6v6M3 11h18m-12 5 2 2 4-4',
+  pulse:'M2 12h5l3-9 4 18 3-9h5',
+  history:'M3 11a9 9 0 1 1 2 7M3 4v7h6m3-4v6l4 2',
+  adjust:'M3 6h5m4 0h9M3 18h10m4 0h4M3 12h12m4 0h2M12 6a2 2 0 1 1-4 0 2 2 0 1 1 4 0m7 6a2 2 0 1 1-4 0 2 2 0 1 1 4 0m-2 6a2 2 0 1 1-4 0 2 2 0 1 1 4 0',
+  edit:'m4 16 12-12q2-2 4 0t0 4L8 20l-5 1zm10-10 4 4M13 21h8',
+  grad:'m1 9 11-5 11 5-11 5zm5 3v5q6 5 12 0v-5m4-2v7',
+  clock:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0m-9-5v5l4 2.5',
+  pin:'M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0zm-5 0a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
+  bank:'M2 9h20L12 3Zm2 9h16M2 21h20M5 9v9m5-9v9m4-9v9m5-9v9',
+  policy:'M12 2c3 2 6 3 9 3 0 10-2 13-9 17C5 18 3 15 3 5c3 0 6-1 9-3ZM8 12l3 3 5-6',
+  stock:'M3 3v18h18M6 15l5-6 4 3 6-8m-6 0h6v6',
+  check:'m5 12 4.5 4.5L19 7',
+  lock:'M6 10h12q2 0 2 2v7q0 2-2 2H6q-2 0-2-2v-7q0-2 2-2ZM7 10V7a5 5 0 0 1 10 0v3m-5 4v3',
+  close:'M5 5l14 14M5 19 19 5',
+  info:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 11v5m0-9v.4',
+  user:'M16 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0ZM4 21v-1a8 6 0 0 1 16 0v1',
+  users:'M14 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0ZM2 20a8 5 0 0 1 16 0M17 5a3 3 0 0 1 0 6m2 4q3 1 3 5',
+  doc:'M5 2h10l5 5v15H5zM14 2v6h6M9 12h7m-7 5h7',
+  download:'M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5',
+  print:'M6 9V3h12v6M6 17H3V9h18v8h-3m-12-3h12v7H6zm11-2h1',
+  spark:'M10 4q1 8 8 9-7 1-8 9-1-8-8-9 7-1 8-9ZM19 2v6m-3-3h6',
+  pie:'M10 3a9 9 0 1 0 11 11H10zM14 2v8h8a9.5 9.5 0 0 0-8-8Z',
+  layers:'m2 7 10-5 10 5-10 5zm0 5 10 5 10-5M2 17l10 5 10-5',
+  undo:'M3 10h11a6 6 0 0 1 0 12H9M3 10 9 4M3 10l6 6',
+  down:'m6 9 6 6 6-6',
+  alert:'M12 3 2 21h20zM12 10v4m0 3v.5',
+  fly:'m2 10 20-8-8 20-3-9zM11 13 22 2'
 };
+const I=(id,size=19)=>`<svg class="ico" width="${size}" height="${size}" viewBox="0 0 24 24" aria-hidden="true"><path d="${icons[id]}"/></svg>`;
+const btn=(id,txt,icon='',cl='secondary',extra='')=>`<button type="button" class="${cl}" data-act="${id}" ${extra}>${icon?I(icon,18):''}${txt}</button>`;
+const tag=(txt,kind='')=>`<span class="tag ${kind}">${txt}</span>`;
+const tabs=[['home','規劃總覽','home'],['compare','方案比較','compare'],['schedule','行動時程','calendar'],['log','協作紀錄','history']];
+const agencies=[['bank','銀行','留學貸款與核貸時程','bank'],['policy','保險','保單借款與家庭保障','policy'],['stocks','證券','持股變現與質押風險','stock']];
+const prefs={protect:'優先保留退休持股',avoid:'避免質押追繳風險',cost:'優先比較首年成本'};
+const rate=n=>units(round(n*100))+'%';
+const money=n=>`${units(n)} 萬`;
+const cost=n=>n.toFixed(1);
+let model,toastTimer,editingText;
+function start(){
+  model={view:'home',input:{...E.defaults},story:E.example,consent:{},confirmed:null,choice:null,progress:new Set(),event:null,log:[]};
+  record('情境理解','建立留學情境檔，家長資產待本人確認。');
+}
+const m=()=>model.input;
+const approved=()=>Boolean(model.consent.share&&model.consent.reviewed);
+const analysis=()=>E.analyze(m(),model.consent);
+const roadmap=()=>E.roadmap(m(),model.consent,model.confirmed);
+const selected=()=>analysis().ranked.find(p=>p.id===model.confirmed);
+const flag=(key)=>model.consent[key]?'已授權':'未授權';
+function record(agent,detail){
+  model.log.unshift({agent,detail,time:new Date().toLocaleTimeString('zh-TW',{hour12:false})});
+}
+function notify(text){
+  if(dialog.open){
+    let target=$('#dialogNotice');
+    if(!target){
+      target=document.createElement('div');
+      target.id='dialogNotice';target.setAttribute('role','alert');
+      dialog.insertBefore(target,$('.dialog-actions'));
+    }
+    target.textContent=text;return;
+  }
+  $('#toast').textContent=text;
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>{$('#toast').textContent='';},3600);
+}
+function clearDecision(){
+  model.confirmed=model.choice=model.event=null;
+  model.progress.clear();
+}
+function removeAccess(){
+  clearDecision();
+  model.consent={};
+  record('合規守門','已撤回授權並移除分析結果，僅保留事件紀錄。');
+}
+function evaluate(){
+  const a=analysis();
+  record('派工協調',`本次定存${flag('deposit')}、保單${flag('policy')}、持股${flag('stocks')}。`);
+  for(const [,name] of agencies){
+    const cards=a.cards.filter(c=>c.owner===name);
+    if(cards.length) record(name,cards.map(c=>c.name).join('、')+'完成試算，回傳建議卡。');
+  }
+  record('財務規劃','依本次授權範圍計算缺口及資金組合。');
+  record('整合協調',`已核對到位期限、偏好、首年成本及風險。可選 ${a.ranked.length} 案。`);
+  record('合規守門',a.passed?'五項原型檢查通過，等待家長決定。':'檢查未通過，停止顯示方案。');
+}
+function render(view=model.view,top=true){
+  model.view=view;
+  $('#nav').innerHTML=tabs.map(([id,title,icon])=>btn(id,title,icon,'navlink',view===id?'aria-current="page"':'')).join('');
+  $('#tools').innerHTML=btn('settings','<span>模擬設定</span>','adjust','secondary small','aria-label="模擬設定"')+
+    `<span class="divider"></span><button class="persona" data-act="about" aria-label="小安的案例說明"><span>安</span><b>小安</b>${I('down',16)}</button>`;
+  main.innerHTML=({home,compare,schedule,log:activity}[view])();
+  if(top){window.scrollTo(0,0);main.focus({preventScroll:true});}
+}
+function modal(title,body,actions='',cls=''){
+  dialog.className=cls;
+  dialog.innerHTML=`<div class="dialog-title"><h2 id="dialogTitle">${title}</h2>${btn('close','','close','icon-btn','aria-label="關閉"')}</div>
+    <div class="dialog-body">${body}</div>${actions?`<div class="dialog-actions">${actions}</div>`:''}`;
+  if(!dialog.open)dialog.showModal();
+  dialog.scrollTop=0;
+  $('.dialog-body').scrollTop=0;
+}
+function note(text,warning=false){return `<div class="note${warning?' warning':''}">${I(warning?'alert':'info',18)}<div>${text}</div></div>`;}
+function hero(){
+  return `<section class="hero">
+    <div class="scene" aria-hidden="true"></div>
+    <div class="hero-text">
+      <div class="eyebrow">${I('grad',21)} 出國準備期</div>
+      <h1>小安的留學計畫</h1>
+      <div class="facts"><span>${I('bank',18)}${escapeHTML(m().school)}</span><i></i><span>${I('clock',18)}財力證明倒數 <strong>${m().days} 天</strong></span></div>
+      ${btn('edit','編輯情境','edit','secondary edit')}
+    </div></section>`;
+}
+function ring(a,b,total){
+  const pct=Math.min(100,Math.round((a+b)*100/total)), x=Math.min(a,total)/total*100,y=Math.min(b/total*100,100-x);
+  const arc=(part,start,color)=>part>0?`<circle cx="104" cy="104" r="86" pathLength="100" stroke="${color}" stroke-dasharray="${Math.max(part*.9,part-.55)} 100" stroke-dashoffset="${-start}" />`:'';
+  return `<div class="donut"><svg viewBox="0 0 208 208" aria-hidden="true">
+    <g fill="none" stroke-width="28" transform="rotate(-90 104 104)">${arc(x,0,'#3265f4')}${arc(y,x,'#23bca4')}${arc(100-x-y,x+y,'#e6ebf5')}</g></svg>
+    <div><strong>${pct}<small>%</small></strong><span>${approved()?'已確認':'預計備妥'}</span></div></div>`;
+}
+function overview(){
+  const p=m(), on=approved(), deposit=on&&!model.consent.deposit?0:p.deposit;
+  const missing=E.gap(p.target,p.self+deposit);
+  return `<section class="panel overview">
+    <div class="title-row"><h2>資金概況</h2><span class="muted meta">單位為新台幣萬元</span></div>
+    <div class="balance">
+      ${ring(deposit,p.self,p.target)}
+      <div class="figures">
+        <div class="goal"><span>財力證明目標</span><strong>${units(p.target)} <small>萬</small></strong></div>
+        <div><span><i class="dot blue"></i>家長定存</span>${on&&!model.consent.deposit?'<small>未授權</small>':`<b>${money(deposit)}</b>`}</div>
+        <div><span><i class="dot green"></i>個人存款</span><b>${money(p.self)}</b></div>
+        <div class="gap"><span><i class="dot"></i>${on?'待補資金':'預估資金缺口'}</span><strong>${units(missing)} <small>萬</small></strong></div>
+      </div>
+    </div>
+    <div class="hint">${I(on?'policy':'info',17)}${on?'僅計入本次已授權的家長定存與個人存款。':'依小安自述估算，家長資產需本人授權後才能納入方案。'}</div>
+  </section>`;
+}
+function steps(){
+  const on=approved(), chosen=!!model.confirmed, done=chosen&&roadmap().every(t=>t.fixed||t.optional||model.progress.has(t.id));
+  const step=done?4:chosen?3:on?2:1;
+  const list=['確認留學情境','家長授權與偏好','比較資金方案','執行行動時程'];
+  const action=step===1?['consent','模擬家長授權','users']:step===2?['compare','查看方案比較','compare']:['schedule','查看行動時程','calendar'];
+  return `<section class="panel progress">
+    <div class="title-row"><h2>規劃進度</h2><span class="count">${step} <span>/ 4</span></span></div>
+    <ol>${list.map((title,i)=>`<li class="${step>i?'past':step===i?'now':''}"><span class="stepno">${step>i?I('check',16):i+1}</span>${title}${step===i?tag(i===1?'待授權':i===2?'待選擇':'進行中','blue'):step>i?`<span class="complete">已完成</span>`:''}</li>`).join('')}</ol>
+    ${btn(...action,'primary wide')}</section>`;
+}
+function agentCards(){
+  const on=approved(),a=analysis();
+  return `<section class="agents"><div class="title-row"><h2>跨公司協作</h2>${btn('log','協作紀錄','pulse','link')}</div>
+    <div class="grid3">${agencies.map(([key,name,desc,icon])=>{
+      const active=on&&(key==='bank'||model.consent[key]);
+      const cards=active?a.cards.filter(c=>c.owner===name):[];
+      return `<button class="panel agency ${key}" data-act="agency-${key}"><span class="tile">${I(icon,26)}</span>
+      <span class="agency-main"><span><b>${name} Agent</b>${tag(active?'已回傳':on?'未授權':'待授權',active?'success':'quiet')}</span>
+      <span class="desc">${active?cards.map(c=>c.name+' '+money(c.limit)).join('、'):desc}</span></span></button>`;
+    }).join('')}</div></section>`;
+}
+function home(){
+  return hero()+`<div class="grid2">${overview()}${steps()}</div>`+agentCards()+
+    `<section class="footline">${btn('story','查看情境檔','doc','link')}${btn(approved()?'consent':'settings',approved()?'管理授權':'調整試算條件',approved()?'policy':'adjust','link')}</section>`;
+}
 
-export default App;
+
+const fields={
+  school:['留學目標',0,0],target:['財力證明目標（萬）',1,100000],days:['提交期限（天）',15,120],
+  self:['個人存款（萬）',0,100000],deposit:['家長定存（萬）',0,100000],loan:['學貸上限（萬）',0,10000],
+  approval:['核貸時間（天）',1,365],budget:['首年總成本上限（萬）',0,100000],
+  stocks:['退休持股市值（萬）',0,100000],policy:['保單價值準備金（萬）',0,100000],floor:['最低保留持股（%）',0,100]
+};
+function field(key,value=m()[key]){
+  const [name,min,max]=fields[key];
+  const attr=key==='school'?'type="text" maxlength="46"':`type="number" min="${min}" max="${max}" step="${['days','approval','floor'].includes(key)?1:.01}"`;
+  return `<label class="field ${key==='school'?'span2':''}">${name}<input name="${key}" ${attr} value="${escapeHTML(value??'')}" ${key==='budget'?'placeholder="不限"':'required'}></label>`;
+}
+const prefSelect=(pref=m().preference)=>`<label class="field">家長偏好<select name="preference">${Object.entries(prefs).map(([k,v])=>`<option value="${k}" ${k===pref?'selected':''}>${v}</option>`).join('')}</select></label>`;
+function formData(){
+  const f=$('#form');
+  if(!f.reportValidity())return null;
+  const result={};
+  for(const [key,raw] of new FormData(f)){
+    if(key==='school'&&!raw.trim()){ notify('請填寫留學目標');return null; }
+    result[key]=key==='school'||key==='preference'?raw.trim():raw===''?null:Number(raw);
+  }
+  return result;
+}
+function edit(){
+  editingText=model.story;
+  modal('編輯留學情境',`<div class="title-row"><label for="story">用一段話說明需求</label>${btn('sample','載入小安案例','','link')}</div>
+    <textarea id="story" rows="5" maxlength="800" placeholder="例如，我錄取了密西根大學 Ross MBA，需要 700 萬⋯⋯">${escapeHTML(model.story)}</textarea>
+    <div class="title-row"><span class="muted meta">使用虛構資料。解析原文會覆蓋下方對應欄位。</span>${btn('parse','重新解析','spark','secondary small')}</div>
+    <div id="parsed" aria-live="polite"></div>
+    <form id="form" class="fields">${['school','target','days','self','deposit','loan','approval'].map(k=>field(k)).join('')}${prefSelect()}
+    <label class="span2 inline-check"><input name="accepts" type="checkbox" ${m().accepts?'checked':''}>學校接受核貸證明</label></form>
+    <p class="muted meta">此原型支援 15 至 120 天的準備期。更改情境後需重新授權，原方案與進度會清除。</p>
+    <div class="note">${I('spark',18)}<div><b>其他待確認需求</b><br>學校保險要求、換匯時機、保單借款對家庭保障的影響。</div></div>`,
+    btn('close','取消','','ghost')+btn('applyEdit','確認情境','','primary'),'roomy');
+}
+function parse(){
+  const text=$('#story').value, f=$('#form'),data=E.understand(text);
+  const missing=[];
+  for(const el of f.elements){
+    if(!el.name)continue;
+    if(el.name==='accepts'){
+      if(data.accepts!==undefined)el.checked=data.accepts;
+      continue;
+    }
+    if(data[el.name]!==undefined)el.value=data[el.name];
+    else missing.push(el.name==='preference'?'家長偏好':fields[el.name][0].split('（')[0]);
+  }
+  const delta=E.gap(+f.elements.target.value,+f.elements.self.value + +f.elements.deposit.value);
+  const diff=data.statedGap!==undefined&&data.statedGap!==delta;
+  $('#parsed').innerHTML=note(`預估缺口 ${money(delta)}。${diff?'與文字所述的 '+money(data.statedGap)+' 不符，以欄位計算為準。':''}辨識到的來源為${data.sources.join('、')||'未指定'}。${missing.length?'下列欄位沿用表單，請核對「'+missing.join('、')+'」。':'請核對下方欄位。'}`,diff);
+  editingText=text;
+}
+function settings(){
+  modal('模擬設定',`<p class="muted">用同一個案例，測試校方規定、核貸速度和家庭預算的影響。</p>
+    <div class="presets">${btn('usual','提案條件','','secondary small')}${btn('fast','7 天核貸，接受證明','','secondary small')}${btn('cap','首年限 20 萬','','secondary small')}</div>
+    <form id="form">
+      <div class="fields">${['days','approval','loan','budget'].map(k=>field(k)).join('')}</div>
+      ${toggle('accepts','學校接受核貸證明','必須在備妥文件前取得核貸證明。',m().accepts)}
+      ${toggle('paid','模擬核貸當日已撥款','關閉時，核貸日與實際撥款日分開判斷。',m().paid)}
+    </form>
+    <div class="muted meta">設定改變後會重新比較方案，清除已選方案和進度。資產授權範圍保持不變。</div>
+    ${btn('assumptions','查看費率和排程假設','info','link')}`,
+    btn('reset','重設案例','undo','ghost')+btn('applySettings','套用設定','','primary'));
+}
+function toggle(key,title,explanation,checked,icon=''){
+  return `<label class="permission">${icon?`<span class="tile">${I(icon,22)}</span>`:''}<span><b>${title}</b><small>${explanation}</small></span><input type="checkbox" name="${key}" ${checked?'checked':''}></label>`;
+}
+function consent(){
+  const c=model.consent;
+  modal('家長授權與偏好',`<p class="muted">同一台裝置模擬小安與家長操作。只用於這次留學試算，隨時可以撤回。</p>
+    <form id="form">
+      <div class="section-label">學生同意</div>
+      ${toggle('share','小安同意跨公司分析','只傳遞必要的試算條件，不會發送真實資料。',c.share,'user')}
+      <div class="section-label title-row">家長可授權的項目${btn('selectAll','全選家長項目','','link')}</div>
+      ${toggle('deposit','銀行 · 定存','將家長定存計入可用資金。',c.deposit,'bank')}
+      ${toggle('policy','保險 · 保單','用保單價值準備金估算借款上限。',c.policy,'policy')}
+      ${toggle('stocks','證券 · 持股','用退休持股市值試算變現和質押。',c.stocks,'stock')}
+      <div class="fields" id="preference">${prefSelect()}${field('floor')}</div>
+      <details><summary>調整家長的模擬資產</summary><div class="fields">${['deposit','policy','stocks'].map(k=>field(k).replace('name="'+k+'"','name="value-'+k+'"')).join('')}</div>
+      <p class="muted meta">只有勾選授權的資產才會派給對應的公司。沒有勾選也可以查看限制。</p></details>
+    </form>
+    <div id="consentHint" role="alert"></div>`,
+    (approved()?btn('revoke','撤回全部授權','','danger'):btn('deny','家長不同意','','ghost'))+btn('analyze','確認並分析','policy','primary'),'roomy');
+  preferenceChanged();
+  updateSelectionLabel();
+}
+function updateSelectionLabel(){
+  const all=[...$('#form').querySelectorAll('input[type=checkbox]:not([name=share])')].every(el=>el.checked);
+  $('[data-act=selectAll]').textContent=all?'取消全選':'全選家長項目';
+}
+function preferenceChanged(){
+  const f=$('#form');
+  const off=f.elements.preference.value!=='protect';
+  f.elements.floor.disabled=off;
+  f.elements.floor.parentElement.hidden=off;
+}
+function authorize(denied=false){
+  const f=$('#form');
+  if(!f.elements.share.checked){
+    $('#consentHint').innerHTML=note('請先由小安確認是否同意分析。未同意前，系統不會派工。',true);
+    f.elements.share.focus();return;
+  }
+  if(!f.reportValidity())return;
+  const c={share:true,reviewed:true};
+  const changed={preference:f.elements.preference.value,floor:Number(f.elements.floor.value)};
+  for(const k of ['deposit','stocks','policy']){
+    c[k]=!denied&&f.elements[k].checked;
+    if(c[k]) changed[k]=Number(f.elements['value-'+k].value);
+  }
+  if(!approved()||Object.keys(c).some(k=>model.consent[k]!==c[k])||Object.keys(changed).some(k=>m()[k]!==changed[k])){
+    clearDecision();
+    model.input={...m(),...changed};
+    model.consent=c;evaluate();
+  }
+  dialog.close();render('compare');
+}
+function saveForm(editing){
+  if(editing&&editingText!==$('#story').value){
+    parse();notify('已解析新文字，請核對後再次確認。');return;
+  }
+  const updates=formData();
+  if(!updates)return;
+  updates.accepts=$('#form').elements.accepts.checked;
+  if(!editing){
+    updates.paid=$('#form').elements.paid.checked;
+  }
+  const changed=Object.entries(updates).some(([k,v])=>m()[k]!==v)||(editing&&model.story!==editingText);
+  if(changed){
+    if(editing){
+      if(approved())removeAccess();
+      model.story=editingText;
+    } else clearDecision();
+    model.input={...m(),...updates};record('情境理解',editing?'已更新情境檔，等待授權。':'已更新模擬設定。');
+    if(approved())evaluate();
+  }
+  dialog.close();
+  render(editing?'home':approved()?'compare':model.view);
+  if(changed)notify(approved()?'已依新條件重新比較方案':'情境設定已更新');
+}
+function infoList(pairs){
+  return `<dl>${pairs.map(([title,val])=>`<div><dt>${title}</dt><dd>${val}</dd></div>`).join('')}</dl>`;
+}
+function story(){
+  const p=m(),on=approved();
+  modal('共享情境檔',`<p class="muted">情境理解 Agent 依示範關鍵字辨識，以下欄位以手動確認和模擬設定為準。</p>`+infoList([
+    ['留學目標',`${escapeHTML(p.school)}，目標 ${money(p.target)}`],
+    ['可用資金',`個人存款 ${money(p.self)}，家長定存${on&&!model.consent.deposit?'未授權':money(p.deposit)+(on?'':'（自述）')}`],
+    ['提交期限',`在 D${p.days} 前備齊財力證明，${p.accepts?'接受核貸證明':'僅計入已到帳存款'}。`],
+    ['候選來源',`學貸上限 ${money(p.loan)}，核貸約 ${p.approval} 天。其他候選為家長保單與退休持股。`],
+    ['家長偏好',prefs[p.preference]+(p.preference==='protect'?`，至少 ${p.floor}%`:'')+(on?'':'（待確認）')],
+    ['潛在需求','校方保險條件、學費換匯安排、借款對保障的影響。']
+  ]),btn('edit','編輯情境','edit','primary'));
+}
+function assumptions(){
+  modal('模擬假設與計算方法',note('數字取自 2026 年 11 月課堂提案第 11 至 14、18 頁與本次模擬設定。未查核真實校規、費率或貸款資格。')+
+    infoList([['首年總成本','借款利息、賣股的預期報酬損失，加上交易費用。借款均按完整一年單利估算。'],
+      ['銀行','學貸年利率 2%。核貸不代表入帳，預設需 56 天。'],
+      ['保險','借款上限為保價金 75%，年利率 4%，約 7 天。'],
+      ['證券','賣股約 4 天，年機會成本 5%，另備 0.44% 交易費用。質押上限為市值 60%，年利率 3.5%，約 7 天。維持率門檻設為 130%。'],
+      ['倒推時程','家長在 D3 前決定，D4 起處理資產。到帳後預留 2 天核對、4 天開證明、5 天提交。學貸可自 D1 先行送件。'],
+      ['偏好門檻','原型將保留至少 40% 退休持股設為示範值。低於門檻列為備案，家長仍可選。首年預算上限屬硬性限制。'],
+      ['使用邊界','僅供討論集團內案例，未連接模型、金融帳戶或外部資料。所有實際決策須另由合格專業人員確認。']]),
+    btn('settings','模擬設定','adjust')+btn('close','了解','','primary'));
+}
+
+
+function pageHeader(title,sub,actions=''){
+  return `<div class="page-title title-row"><div><h1>${title}</h1><p class="muted">${sub}</p></div><div class="actions">${actions}</div></div>`;
+}
+function protectedPage(view){
+  const on=approved();
+  return pageHeader(view==='compare'?'方案比較':'行動時程','小安的留學計畫')+
+    `<section class="panel waiting"><div class="tile">${I(on?'calendar':'lock',30)}</div>
+    <h2>${on?'等待家長確認方案':'請先完成授權'}</h2><p class="muted">${on?'家長確認可行的方案後，系統會依期限倒推出行動時程。':'授權後才會進行跨公司分析。家長可以拒絕或只開放部分資產。'}</p>
+    ${on?btn('compare','比較方案','compare','primary'):btn('consent','模擬家長授權','users','primary')}</section>`;
+}
+function agency(key){
+  const [,name,desc,icon]=agencies.find(a=>a[0]===key);
+  const a=analysis(),on=approved();
+  const cards=a.cards.filter(c=>c.owner===name);
+  modal(`${name} Agent`,!cards.length?`<div class="tile">${I(icon,26)}</div><h3>${desc}</h3>
+    <p>尚未取得${on?'這項資產的':'分析'}授權，目前沒有建議卡。</p>`:
+    `${key==='bank'?note(model.consent.deposit?'定存已納入可用資金。':'定存未授權，銀行僅回傳學貸條件。'):''}
+    ${cards.map(c=>`<section class="card-detail"><div class="title-row"><h3>${c.name}</h3>${tag('上限 '+money(c.limit),'blue')}</div>
+      ${infoList([
+        ['成本',c.id==='sale'?`年機會成本 ${rate(c.rate)}，交易費用 ${rate(c.fee)}`:`年利率 ${rate(c.rate)}`],
+        [c.id==='loan'?'核貸時間':'到位時間',`約 ${c.days} 天。${c.timing}。`],
+        ['前提',c.condition],['風險',c.risk],['依據',c.source],['負責單位',c.owner+'子公司']
+      ])}</section>`).join('')}`,
+    btn('consent',on?'管理授權':'模擬家長授權','policy')+btn('close','關閉','','primary'));
+}
+function label(p){
+  return {blocked:tag('排除','bad'),budget:tag('超出預算','bad'),reserve:tag('備案','amber'),ready:tag('可選','success')}[p.status];
+}
+const composition=p=>p.lines.map(([k,n])=>`${E.names[k]} ${units(n)} 萬`).join(' ＋ ')||'無須額外調度';
+const keep=p=>p.pct===null?'—':`${money(p.retained)}（${Math.round(p.pct)}%）`;
+function riskLine(p){
+  if(p.maintenance){
+    const fall=round(100*(1-E.rules.margin/p.maintenance),1);
+    return `維持率約 ${Math.round(p.maintenance*100)}%，股價跌約 ${fall}% 可能須補繳擔保品。`;
+  }
+  if(p.amounts.policy)return '保單借款須按期繳息，避免保障受影響。';
+  if(p.amounts.loan)return '需要保證人，並確認學貸用途與撥款條件。';
+  return p.risk;
+}
+function why(p){
+  if(p.reason)return p.reason;
+  if(p.id==='S')return '現有資金已足額，可直接準備存款證明。';
+  if(p.id==='D')return p.amounts.pledge?'保留持股，需承擔價格波動。':'不需動用持股。';
+  if(p.id==='C')return p.amounts.sale?'出售部分持股，沒有質押追繳風險。':'僅動用保單借款。';
+  if(p.id==='A')return m().paid&&m().approval<=analysis().dates.funds?'學貸可準時入帳。':'校方接受期限內取得的核貸證明。';
+  return '沒有借款利息，退休部位減少。';
+}
+function details(id){
+  const a=analysis(),p=a.plans.find(row=>row.id===id);
+  if(!p)return;
+  let parts=p.lines.map(([key,n])=>{
+    const c=a.cards.find(card=>card.id===key);
+    if(!c)return [E.names[key],'未取得授權，不得納入。'];
+    return [c.id==='sale'?'機會成本':c.name+'利息',`${money(n)} × ${rate(c.rate)} ＝ ${money(round(n*c.rate))}`];
+  });
+  const valid=p.status!=='blocked';
+  modal(`方案 ${id} · ${p.title}`,`<div class="title-row">${label(p)}<b>${valid?composition(p):'暫不列入可選方案'}</b></div>
+    ${note(why(p),p.status!=='ready')}
+    ${valid?infoList([...parts,...(p.fee?[['一次性費用',`${money(p.amounts.sale)} × 0.44% ＝ ${money(round(p.fee))}`]]:[]),
+      ['首年現金成本',money(round(p.total-(p.amounts.sale||0)*E.rules.sale))+'（不含本金及機會成本）'],
+      ['年度成本',money(round(p.annual))+'（含機會成本）'],
+      ['首年總成本','約 '+cost(p.total)+' 萬（含一次性費用）'],
+      ['保留持股',keep(p)],['資金或文件',p.arrival?'預計 D'+p.arrival+' 備妥':'現有資金已足額'],
+      ['風險',p.risk+(p.maintenance?' '+riskLine(p):'')]
+    ]):''}<h3>負責單位與來源</h3>
+    <div class="actions">${agencies.filter(([,name])=>a.cards.some(c=>c.owner===name&&p.amounts[c.id])).map(([key,name,,icon])=>btn('agency-'+key,name+'建議卡',icon,'secondary small')).join('')||'<span class="muted meta">本案依據本次情境檔與授權範圍。</span>'}</div>`,
+    btn('assumptions','計算假設','info','link')+btn('close','關閉','','primary'));
+}
+function planRow(p,max){
+  const blocked=p.status==='blocked';
+  const showParts=blocked&&p.id==='A'&&p.amounts.loan&&(!p.amounts.sale||model.consent.stocks);
+  return `<div class="compare-row ${blocked?'blocked':''}">
+    <div class="plan-name"><span class="letter">${p.id}</span><div><b>${p.title}</b>${showParts?'<small class="composition">'+composition(p)+'</small>':''}<small>${blocked?p.reason:composition(p)}</small></div></div>
+    <div class="data-cell">${label(p)}${p.arrival&&!blocked?`<small>D${p.arrival} 備妥</small>`:''}</div>
+    <div class="data-cell"><b>${blocked?'—':cost(p.total)+' 萬'}</b>${blocked?'':`<div class="bar"><div style="width:${100*p.annual/max}%"></div><span style="width:${100*p.fee/max}%"></span></div>`}</div>
+    <div class="data-cell"><b>${blocked?'—':keep(p)}</b>${blocked?'':`<small>${why(p)}</small>`}</div>
+    ${btn('detail-'+p.id,'明細','','link',`aria-label="方案 ${p.id} 明細"`)}</div>`;
+}
+function choice(p){
+  const current=model.choice===p.id;
+  return `<label class="decision ${current?'checked':''}"><div class="title-row"><span><input type="radio" name="choice" value="${p.id}" ${current?'checked':''}>方案 ${p.id}</span>${p.status==='reserve'?tag('備案','amber'):tag(p.amounts.pledge?'可承受波動':p.amounts.sale?'不承擔追繳':'無須賣股','blue')}</div>
+    <h3>${p.title}</h3><div class="quote">首年約 <b>${cost(p.total)} 萬</b></div>
+    ${p.pct!==null?`<p>退休持股保留 ${keep(p)}</p>`:''}
+    <p class="muted">${riskLine(p)}</p></label>`;
+}
+function compare(){
+  if(!approved())return protectedPage('compare');
+  const a=analysis(),p=m(),max=Math.max(1,...a.plans.filter(o=>o.status!=='blocked').map(o=>o.total));
+  const active=a.plans.filter(o=>o.selectable),missing=['deposit','policy','stocks'].map((key,i)=>model.consent[key]?'':['定存','保單','持股'][i]).filter(Boolean);
+  const best=a.ranked[0],runner=a.ranked[1];
+  const compareText=!best?'目前沒有符合條件的方案。請核對授權、額度、期限與預算，再重新試算。':
+    best.id==='S'?'已授權的資金足額，可以直接安排開立證明。':
+    `依家長偏好與首年成本評估，${best.id} 案${best.status==='reserve'?'為可用備案':'優先考慮'}。${runner&&runner.status===best.status&&runner.total>best.total?'比 '+runner.id+' 案少約 '+cost(runner.total-best.total)+' 萬。':''}${riskLine(best)}`;
+  return pageHeader('資金方案比較',`${p.days} 天內需備妥 ${money(p.target)}，已確認 ${money(a.available)}，尚缺 ${money(a.missing)}。`,
+    btn('consent','管理授權','policy')+btn('settings','調整條件','adjust'))+
+    `${missing.length?note(`${missing.join('、')}未授權，已從本次分析排除。`,true):''}
+    <section class="panel compare-panel">
+      <div class="title-row"><h2>${a.missing?'補足 '+money(a.missing)+'的可行性':'現有資金已足額'}</h2>${btn('assumptions','計算假設','info','link')}</div>
+      <p class="mutedline">先看期限，再依家長偏好、首年總成本和風險比較。${prefs[p.preference]}${p.preference==='protect'?`（至少 ${p.floor}%）`:''}。${p.budget!==null?`預算上限 ${money(p.budget)}。`:''}</p>
+      <div class="compare-row compare-head"><span>資金組合</span><span>到位狀態</span><span>首年總成本</span><span>保留持股與取捨</span><span>試算</span></div>
+      ${a.plans.map(o=>planRow(o,max)).join('')}
+      <div class="legend"><span><i class="dot blue"></i>利息與機會成本</span><span><i class="dot purple"></i>一次性費用</span><span>費用另備，單位為萬元</span></div>
+      ${note(compareText,!best)}
+    </section>
+    ${active.length?`<section class="panel decide"><div class="title-row"><h2>家長決策</h2>${tag('最晚 D3 確認','blue')}</div>
+      <p class="mutedline">請由家長選擇方案。此操作只產生時程，不會送件或執行交易。</p>
+      <div class="decisions">${active.filter(o=>o.status==='ready'||!active.some(x=>x.status==='ready')).map(choice).join('')}</div>
+      ${active.some(o=>o.status==='ready')&&active.some(o=>o.status==='reserve')?`<details ${active.some(o=>o.status==='reserve'&&model.choice===o.id)?'open':''}><summary>其他備案</summary><div class="decisions">${active.filter(o=>o.status==='reserve').map(choice).join('')}</div></details>`:''}
+      <div class="title-row confirm-row"><span class="muted meta">${model.confirmed?'已確認方案 '+model.confirmed+'，更換會清除原進度。':'家長確認後，才會產生行動時程。'}</span>
+      ${btn('confirm','確認方案並產生時程','calendar','primary',model.choice?'':'disabled')}</div></section>`:
+      `<div class="actions retry">${btn('consent','重新調整授權','users','primary')}${btn('edit','編輯情境','edit')}</div>`}
+    ${agentCards()}`;
+}
+
+
+function confirmPlan(){
+  const items=E.roadmap(m(),model.consent,model.choice);
+  if(!items.length){notify('請重新確認方案與授權');return;}
+  if(model.confirmed!==model.choice){
+    model.confirmed=model.choice;
+    model.progress.clear();model.event=null;
+    record('家長決策','確認方案 '+model.confirmed+'，未執行任何交易。');
+    record('整合協調','排定行動、負責單位、最晚日與核對點。');
+  }
+  render('schedule');
+}
+function scheduleState(){
+  const plan=selected(),tasks=roadmap();
+  if(!plan)return null;
+  const event=E.monitor(m(),plan,model.event);
+  const required=tasks.filter(t=>!t.optional);
+  const done=required.filter(t=>t.fixed||model.progress.has(t.id)).length;
+  return {plan,event,tasks,done,total:required.length};
+}
+function schedule(){
+  const state=scheduleState();
+  if(!state)return protectedPage('schedule');
+  const {plan,event,tasks,done,total}=state,d=analysis().dates,n=m().days;
+  const keyDays=[...new Set([1,3,d.funds,d.proof,n])].sort((a,b)=>a-b);
+  const next=tasks.find(t=>E.taskStatus(t,model.progress,event)==='待辦');
+  const timeline=tasks.map((t,i)=>{
+    const status=E.taskStatus(t,model.progress,event),complete=status==='完成';
+    const locked=t.fixed||status==='待核對'||status==='待前項';
+    const color=t.fixed?'violet':t.optional?'dashed':t.id==='verify'?'mint':t.id==='submit'?'violet':'';
+    return `<div class="task ${complete?'done':''}"><label>
+      <input type="checkbox" data-task="${t.id}" ${complete?'checked':''} ${locked?'disabled':''}>
+      <span><b>${t.title}</b><small>${t.owner} · ${t.person}${t.optional?' · 選做':''}</small></span></label>
+      <div class="gantt" style="--n:${n}"><span class="duration ${color}" style="left:${(t.start-1)/n*100}%;width:${(t.end-t.start+1)/n*100}%"></span></div>
+      <div class="due">D${t.start}${t.end===t.start?'':' – D'+t.end}</div>
+      ${btn('task-'+i,status,'info','link',`aria-label="${t.title}，查看依據與狀態"`)}
+      <span class="print-only">${t.source}</span></div>`;
+  }).join('');
+  return pageHeader(`${n} 天行動時程`,`方案 ${plan.id} · ${composition(plan)}　首年約 ${cost(plan.total)} 萬`,btn('compare','變更方案','compare')+btn('csv','下載 CSV','download')+btn('print','列印','print','primary'))+
+  `<section class="panel schedule"><div class="title-row"><h2>${done===total?'必要事項已完成':event?.hold?'需先釐清資金變動':`下一步，${next.title}`}</h2><span class="count">${done} / ${total} 項</span></div>
+    <p class="mutedline">D${d.funds} 前存款到位，D${d.proof} 前備妥證明，保留 5 天提交。勾選只記錄模擬進度。</p>
+    ${event?note(event.title+'。'+event.message,!!event.hold):''}
+    <div class="task taskhead"><span>行動與負責單位</span><div class="axis">${keyDays.filter((v,i)=>!i||(v-keyDays[i-1])*100/n>6).map(v=>`<span style="left:${(v-.5)*100/n}%">${v}</span>`).join('')}</div><span>辦理區間</span><span>狀態與依據</span></div>
+    ${timeline}
+    <p class="muted meta">點選狀態可查看來源。先完成必要的資金項目，再依序核對、開立與提交文件。選做項目不計入進度。</p>
+    </section>
+    <section class="panel monitor">
+    <div class="title-row"><h2>監控與重新規劃</h2>${tag('模擬事件','violet')}</div>
+    <div class="actions">
+    ${plan.lines.length?btn('sim-late','模擬資金延誤','clock'):''}
+    ${plan.maintenance?btn('sim-market','模擬股價下跌 35%','stock'):''}
+    ${plan.id!=='S'&&!plan.amounts.loan&&m().loan?btn('sim-paid','模擬後續學貸撥款','bank'):''}
+    ${btn('sim-fx','模擬匯率上升 5%','pulse')}${event?btn('sim-clear','解除事件','undo','ghost'):''}
+    </div>
+    <p class="mutedline">提交後，仍需在繳費前確認換匯和匯出日期，並比對學校保險要求。模擬事件一次套用一項，逾期或追繳事件會暫停後續任務。</p>
+    </section>`;
+}
+function inspectTask(index){
+  const t=roadmap()[index];
+  if(!t)return;
+  const status=E.taskStatus(t,model.progress,scheduleState().event);
+  modal(t.title,infoList([['負責單位',t.owner],['辦理人',t.person],['起始日','D'+t.start],['最晚完成','D'+t.end],['依據',t.source],['狀態',status]])+note('此清單僅供模擬。所有申請或交易都必須另由本人向負責單位確認辦理。'),btn('close','關閉','','primary'));
+}
+function simulate(key){
+  const plan=selected();if(!plan)return;
+  if(key==='fx'){
+    const value=round(m().target*1.05);
+    modal('模擬匯率上升 5%',`<p>假設全部留學費用都受匯率影響，目標從 ${money(m().target)} 增為 <b>${money(value)}</b>，資金缺口變為 ${money(E.gap(value,analysis().available))}。</p>`+
+      note('套用後保留授權，清除原方案和進度，重新計算各案金額並交家長決定。',true),
+      btn('close','取消','','ghost')+btn('fx','重新比較','','primary'));return;
+  }
+  model.event=key==='clear'?null:key;
+  const event=E.monitor(m(),plan,key);
+  if(event?.hold){
+    for(const id of ['verify','proof','submit'])model.progress.delete(id);
+    if(event.lateId)model.progress.delete(event.lateId);
+  }
+  record('監控',event?event.title+'，已更新追蹤事項。':'解除模擬事件，恢復行動清單。');
+  render('schedule');
+}
+function exportCSV(){
+  const state=scheduleState();if(!state)return;
+  const {plan,tasks,event}=state;
+  const rows=[['方案','行動','負責單位','辦理人','起始日','最晚完成日','狀態','依據','監控事件（教學模擬）'],
+    ...tasks.map(t=>[plan.id,t.title,t.owner,t.person,'D'+t.start,'D'+t.end,E.taskStatus(t,model.progress,event),t.source,event?.message||''])];
+  const csv=rows.map(row=>row.map(s=>'"'+String(s).replaceAll('"','""')+'"').join(',')).join('\r\n');
+  const link=document.createElement('a');
+  link.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));
+  link.download=`FinPath-${plan.id}-${m().days}days.csv`;
+  link.click();
+  setTimeout(()=>URL.revokeObjectURL(link.href),5000);
+}
+function activity(){
+  const a=analysis(),on=approved();
+  const agents=[
+    ['情境理解','辨識目標、金額、期限與潛在需求。',true],
+    ['派工協調','依授權分送必要欄位，子公司間不互傳資料。',on],
+    ['銀行',`核貸時間、額度${model.consent.deposit?'及定存金額':''}。`,on],
+    ['保險','僅使用授權的保單價值準備金。',model.consent.policy],
+    ['證券','僅使用授權的持股總市值。',model.consent.stocks],
+    ['財務規劃','依存款與建議卡額度組合資金。',on],
+    ['整合協調','核對期限、家長偏好、費用與風險。',on],
+    ['合規守門','檢查授權、來源、風險與責任。',a.passed],
+    ['監控','依模擬變化更新時程或重新試算。',model.confirmed]
+  ];
+  return pageHeader('協作紀錄','九個角色以本機規則模擬分工，可查看本次派工與資料範圍。',
+    btn('story','共享情境檔','doc')+btn('consent',on?'管理授權':'模擬家長授權','policy','primary'))+
+    `<div class="pair audit">
+    <section class="panel"><h2>Agent 分工</h2>${agents.map(([name,desc,active])=>`<div class="audit-row"><div><b>${name}</b><small>${desc}</small></div>${tag(active?name==='監控'?'待命':'已處理':on&&['證券','保險'].includes(name)?'未授權':'待處理',active?'success':'')}</div>`).join('')}</section>
+    <div><section class="panel"><div class="title-row"><h2>合規檢查</h2>${tag(on&&a.passed?'5 / 5 通過':'等待授權',on&&a.passed?'success':'')}</div>
+    ${a.checks.map(([title,ok,desc])=>`<div class="audit-row"><div><b>${title}</b><small>${desc}</small></div>${ok&&on?I('check',21):I('lock',17)}</div>`).join('')}
+    <p class="muted meta">此處只驗證原型流程，未完成真實身分、投資適合度或法遵審查。</p></section>
+    <section class="panel"><h2>事件紀錄</h2><ol class="events">${model.log.map(e=>`<li><time>${e.time}</time><b>${e.agent}</b><p>${e.detail}</p></li>`).join('')}</ol><small class="muted">僅存在本頁記憶體，重新整理後將清除。</small></section></div></div>`;
+}
+function about(){
+  modal('小安的留學計畫',`<p>小安錄取了密西根大學 Ross MBA。家中可用的資金分散在銀行、保險與證券，要如何在期限內準備財力證明，同時顧及爸爸的退休持股？</p>`+
+    note('FinPath 是跨子公司協作的教學原型。你可以輪流扮演學生與家長，所有金額與偏好均為情境假設。重新整理會清除進度。')+
+    `<div class="actions">${btn('story','查看情境檔','doc')}${btn('assumptions','費率與假設','info')}</div>`,btn('reset','重設案例','undo','ghost')+btn('close','關閉','','primary'));
+}
+
+
+const actions={
+  home:()=>render('home'),compare:()=>render('compare'),schedule:()=>render('schedule'),log:()=>render('log'),
+  about,settings,edit,parse,story,consent,assumptions,confirm:confirmPlan,csv:exportCSV,print:()=>window.print(),
+  close:()=>dialog.close(),
+  sample:()=>{$('#story').value=E.example;$('#form').elements.accepts.checked=false;parse();},
+  applyEdit:()=>saveForm(true),applySettings:()=>saveForm(false),
+  analyze:()=>authorize(),deny:()=>authorize(true),
+  selectAll:()=>{
+    const inputs=[...$('#form').querySelectorAll('input[type=checkbox]:not([name=share])')];
+    const on=!inputs.every(el=>el.checked);
+    inputs.forEach(el=>el.checked=on);
+    $('[data-act=selectAll]').textContent=on?'取消全選':'全選家長項目';
+  },
+  reset:()=>modal('重設小安案例',`<p>回到提案預設的 700 萬元、21 天情境。這會清除目前的授權、方案和進度。</p>`,
+    btn('close','取消','','ghost')+btn('resetNow','確認重設','','danger')),
+  resetNow:()=>{dialog.close();start();render();notify('已重設小安案例');},
+  revoke:()=>{removeAccess();dialog.close();render('home');notify('已撤回授權並清除方案與進度');},
+  fx:()=>{
+    const value=round(m().target*1.05);
+    if(value>100000){notify('目標超出原型試算範圍');return;}
+    model.input={...m(),target:value};clearDecision();
+    record('監控','匯率模擬使留學預算上升 5%，已要求重新規劃。');
+    evaluate();dialog.close();render('compare');notify('已按新目標重新試算');
+  }
+};
+document.addEventListener('click',e=>{
+  const button=e.target.closest('button[data-act]');
+  if(!button||button.disabled)return;
+  const id=button.dataset.act;
+  if(actions[id])return actions[id]();
+  const [kind,key]=id.split('-');
+  if(kind==='agency')agency(key);
+  if(kind==='detail')details(key);
+  if(kind==='task')inspectTask(Number(key));
+  if(kind==='sim')simulate(key);
+  if(['usual','fast','cap'].includes(id)){
+    const f=$('#form').elements;
+    f.approval.value=id==='fast'?7:56;f.accepts.checked=id==='fast';f.paid.checked=false;
+    f.budget.value=id==='cap'?20:'';f.days.value=21;f.loan.value=100;
+  }
+});
+document.addEventListener('change',e=>{
+  const el=e.target;
+  if(el.name==='preference'&&$('#preference'))preferenceChanged();
+  if(el.type==='checkbox'&&$('#preference')&&dialog.open){
+    updateSelectionLabel();
+    if(el.name==='share'&&el.checked)$('#consentHint').innerHTML='';
+  }
+  if(el.name==='choice'){
+    model.choice=el.value;
+    document.querySelectorAll('.decision').forEach(card=>card.classList.toggle('checked',card.querySelector('input').checked));
+    $('[data-act=confirm]').disabled=false;
+  }
+  if(el.dataset.task){
+    const id=el.dataset.task, items=roadmap();
+    if(el.checked)model.progress.add(id);
+    else E.clearDependents(items,model.progress,id);
+    record('監控',`已${el.checked?'勾選':'取消'}「${items.find(t=>t.id===id).owner}」的模擬進度。`);
+    render('schedule',false);
+    document.querySelector('[data-task="'+id+'"]')?.focus({preventScroll:true});
+  }
+});
+document.addEventListener('submit',e=>e.preventDefault());
+dialog.addEventListener('click',e=>{
+  if(e.target!==dialog)return;
+  const r=dialog.getBoundingClientRect();
+  if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();
+});
+start();
+render();
+
+
+</script>
+</body>
+</html>
