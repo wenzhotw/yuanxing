@@ -10,6 +10,35 @@
   <link rel="stylesheet" href="./styles.css">
   <script defer src="./engine.js"></script>
   <script defer src="./app.js"></script>
+<style>
+/* Project resources stay outside the app's rerendered main element. */
+.fp-showcase{padding:0 0 26px}
+.fp-showcase-top,.fp-showcase a{display:flex;align-items:center}
+.fp-showcase-top{justify-content:space-between;gap:6px 14px;flex-wrap:wrap;margin-bottom:9px}
+.fp-showcase-top h2{font-size:1.2rem;letter-spacing:-.02em}
+.fp-showcase a{text-decoration:none}
+.fp-showcase svg{flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}
+.fp-showcase .fp-youtube{color:#0043ce;gap:7px;font-size:.9rem;min-height:44px;font-weight:500}
+.fp-youtube svg:first-child{stroke:none}
+.fp-youtube:hover{text-decoration:underline;text-underline-offset:4px}
+.fp-materials{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space,18px)}
+.fp-materials a{position:relative;isolation:isolate;overflow:hidden;gap:18px;padding:22px 25px;color:white;border-radius:9px;min-height:108px;transition:background-color .22s}
+.fp-document{background:#06234e}
+.fp-video{background:#0043ce}
+.fp-materials a:before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:repeating-radial-gradient(ellipse 81% 172% at 103% 141%,transparent 0 13px,#7eb5ff45 13.8px 14.5px,transparent 15px 21px);mask-image:linear-gradient(to right,transparent 51%,#000)}
+.fp-video:before{transform:scaleY(-1)}
+.fp-document:hover{background:#003985}.fp-video:hover{background:#0758e8}
+.fp-materials strong{display:block;font-size:1.2rem;line-height:1.4;font-weight:600}
+.fp-materials small{display:block;font-size:.9rem;margin-top:5px;color:#e4efff;line-height:1.48}
+.fp-emblem{width:38px;height:38px;color:#bbd9ff}
+.fp-video .fp-emblem{color:#b5f6ff}
+.fp-launch{width:23px;height:23px;margin-left:auto;transition:transform .22s}
+.fp-materials a:hover .fp-launch{transform:translate(2px,-2px)}
+@media(max-width:880px){.fp-materials a{padding:18px;gap:12px}.fp-emblem{width:31px;height:31px}.fp-materials small{font-size:.84rem}}
+@media(max-width:730px){.fp-materials{grid-template-columns:1fr;gap:10px}.fp-materials a{min-height:88px;padding:16px 18px;gap:15px}.fp-showcase{padding-bottom:20px}.fp-showcase-top{margin-bottom:6px}.fp-showcase-top h2,.fp-materials strong{font-size:1.1rem}.fp-showcase .fp-youtube{font-size:.82rem;gap:5px}.fp-launch{width:19px;height:19px}}
+@media(max-width:390px){.fp-materials a{padding:13px;gap:10px}.fp-emblem{width:26px;height:26px}.fp-materials small{font-size:.79rem}.fp-showcase-top{gap:3px}}
+@media print{.fp-showcase{display:none!important}}
+</style>
 </head>
 <body>
   <a href="#main" class="skip">跳到主要內容</a>
@@ -19,6 +48,35 @@
     <div class="tools" id="tools"></div>
   </div></header>
   <main class="wrap" id="main" tabindex="-1"></main>
+  <section class="wrap fp-showcase" aria-labelledby="fp-showcase-title">
+    <div class="fp-showcase-top">
+      <h2 id="fp-showcase-title">專案展示</h2>
+      <a class="fp-youtube" href="https://youtu.be/Ulbbv7fIF5s" target="_blank" rel="noopener noreferrer" aria-label="在 YouTube 觀看 3 分鐘完整版，另開分頁">
+        <svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><rect fill="currentColor" x="1" y="4.5" width="22" height="15" rx="4"/><path fill="white" d="M10 8.3 16.4 12 10 15.7Z"/></svg>
+        YouTube 完整版 · 03:00
+        <svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14"/></svg>
+      </a>
+    </div>
+    <div class="fp-materials">
+      <a class="fp-document" href="../slides.html" target="_blank" rel="noopener noreferrer" aria-label="開啟 FinPath 互動簡報，16 頁主講與 8 頁附錄，另開分頁">
+        <svg class="fp-emblem" viewBox="0 0 32 32" aria-hidden="true"><path d="M3 5h26M5 5v16h22V5M16 21v4m-7 4 7-4 7 4"/><path d="m10 16 4-4 4 2 4-5"/></svg>
+        <span><strong>互動簡報</strong><small>16 頁主講 · 8 頁附錄</small></span>
+        <svg class="fp-launch" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14"/></svg>
+      </a>
+      <a class="fp-video" href="../finpath-2min.mp4" target="_blank" rel="noopener noreferrer" aria-label="播放 FinPath 兩分鐘競賽版展示影片，英文配音與中文字幕，另開分頁">
+        <svg class="fp-emblem" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="12.5"/><path d="M13 10.5 22 16l-9 5.5Z"/></svg>
+        <span><strong>展示影片</strong><small>02:00 競賽版 · 英文配音／中文字幕</small></span>
+        <svg class="fp-launch" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14"/></svg>
+      </a>
+    </div>
+  </section>
+  <script>
+    if(location.protocol==='file:'){
+      for(const link of document.querySelectorAll('.fp-materials a')){
+        link.href='https://wenzhotw.github.io/yuanxing/'+link.getAttribute('href').split('/').pop()
+      }
+    }
+  </script>
   <footer class="wrap"><span>FinPath <i></i> 數位創新沙龍 · Group 2</span><span>教學模擬，所有金額與條件均為假設，不提供實際投資建議或交易服務。</span></footer>
   <dialog aria-labelledby="dialogTitle" id="dialog"></dialog>
   <div role="status" id="toast" aria-live="polite"></div>
